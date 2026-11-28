@@ -1,0 +1,35 @@
+# Testes do server
+
+Testes automatizados das classes do back-end, usando o executor de testes nativo do Node (`node:test`) com o `tsx` para rodar TypeScript direto, sem compilar.
+
+## Como rodar
+
+```bash
+cd server
+npm test              # roda todos os testes
+npm run test:coverage # roda e mostra a cobertura de src/module e src/erros
+```
+
+Os testes não precisam do banco de dados: testam as classes isoladas.
+
+## Arquivos
+
+| Arquivo | O que testa |
+|---|---|
+| `Erros.test.ts` | Hierarquia de erros: cada tipo tem o seu status HTTP e herda de `ErroDaAplicacao`. |
+
+## Como escrever um teste novo
+
+Crie um arquivo `NomeDaClasse.test.ts` nesta pasta:
+
+```ts
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { MinhaClasse } from "../src/module/MinhaClasse";
+
+test("descreve o comportamento esperado", () => {
+  assert.equal(new MinhaClasse().fazAlgo(), "resultado");
+});
+```
+
+O `npm test` encontra sozinho todos os arquivos `*.test.ts` desta pasta.

@@ -1,0 +1,32 @@
+.inicio {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 64px 16px;
+  text-align: center;
+}
+
+.inicio h1 {
+  margin-bottom: 4px;
+  color: var(--destaque);
+}
+
+.status {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 8px 16px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.status-conectado {
+  color: var(--sucesso);
+}
+
+.status-sem-banco {
+  color: var(--alerta);
+}
+
+.status-fora-do-ar {
+  color: var(--erro);
+}
