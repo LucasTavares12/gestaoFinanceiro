@@ -83,6 +83,15 @@ export interface RelatorioMensalDTO {
   variacaoPercentual: number | null;
 }
 
+/** Vendas dos últimos `dias` dias (de `inicio` a `fim`), das mais novas para as mais antigas. */
+export interface HistoricoDTO {
+  inicio: string;
+  fim: string;
+  dias: number;
+  resumo: ResumoDTO;
+  vendas: VendaDTO[];
+}
+
 export interface DashboardDTO {
   hoje: RelatorioDiarioDTO;
   mes: RelatorioMensalDTO;

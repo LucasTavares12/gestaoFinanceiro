@@ -99,6 +99,7 @@ export class App {
     this.app.post("/vendas", limite, (req, res) => this.vendaController.registrar(req, res));
 
     this.app.get("/vendas", this.exigirLogin, (req, res) => this.vendaController.listar(req, res));
+    this.app.get("/vendas/historico", this.exigirLogin, (req, res) => this.vendaController.historico(req, res));
     this.app.put("/vendas/:id", this.exigirLogin, this.soMaster, (req, res) =>
       this.vendaController.corrigir(req, res)
     );

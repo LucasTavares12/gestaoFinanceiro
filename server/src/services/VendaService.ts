@@ -1,5 +1,6 @@
 import { ErroNaoEncontrado } from "../erros/ErroNaoEncontrado";
 import { DataDaVenda } from "../module/DataDaVenda";
+import { HistoricoDeVendas } from "../module/HistoricoDeVendas";
 import { Venda } from "../module/Venda";
 import { VendaRepository } from "../repositories/VendaRepository";
 
@@ -11,7 +12,7 @@ export interface DadosDeVendaRecebidos {
   troco?: unknown;
 }
 
-/** Casos de uso das vendas: lançar (balcão), listar, corrigir e apagar (master). */
+/** Casos de uso das vendas: lançar (balcão), listar e histórico (painel), corrigir e apagar (master). */
 export class VendaService {
   constructor(private readonly repositorio = new VendaRepository()) {}
 
@@ -23,6 +24,13 @@ export class VendaService {
 
   public listarDoDia(data: DataDaVenda): Promise<Venda[]> {
     return this.repositorio.listarDoPeriodo(data.toString(), data.toString());
+  }
+
+  /** Vendas dos últimos 30 dias, para conferir e corrigir no painel. */
+  public async historico(): Promise<HistoricoDeVendas> {
+    const { inicio, fim } = HistoricoDeVendas.periodo();
+    const vendas = await this.repositorio.listarDoPeriodo(inicio.toString(), fim.toString());
+    return new HistoricoDeVendas(inicio, fim, vendas);
   }
 
   public async corrigir(id: number, dados: DadosDeVendaRecebidos): Promise<Venda> {

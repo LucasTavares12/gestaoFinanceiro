@@ -45,6 +45,9 @@ export function PainelLayout() {
           <NavLink to="/painel/mensal" className={classe}>
             Relatório mensal
           </NavLink>
+          <NavLink to="/painel/historico" className={classe}>
+            Histórico
+          </NavLink>
           {SessaoUsuario.ehMaster() && (
             <>
               <NavLink to="/painel/usuarios" className={classe}>

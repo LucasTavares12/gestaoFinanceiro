@@ -54,7 +54,7 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 
 ## 5. Casos de teste
 
-### Back-end — testes automatizados (`npm test`, 36 casos)
+### Back-end — testes automatizados (`npm test`, 39 casos)
 
 | ID | Caso | Resultado esperado | Arquivo |
 |---|---|---|---|
@@ -75,6 +75,7 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 | BE-16 | Troco em venda que não é dinheiro, troco em cartão, zero ou texto | Recusado (400) | `Troco.test.ts` |
 | BE-17 | Corrigir venda tirando o troco ou trocando para cartão com troco | Tira o troco / recusa sem mudar nada | `Troco.test.ts` |
 | BE-18 | Resumo com trocos em dinheiro e Pix | Total vendido = soma das vendas = total recebido − trocos | `Troco.test.ts` |
+| BE-19 | Histórico de vendas | 30 dias contando hoje (1/12 → desde 2/11), mais recentes primeiro; `somarDias` atravessa mês e ano | `Historico.test.ts` |
 | BE-14 | Texto ilegível sobre o fundo, destaque igual ao fundo, logo que não é imagem ou grande demais | Recusada (400) | `Personalizacao.test.ts` |
 
 ### Back-end — testes da API (manuais, com `curl`)
@@ -92,6 +93,7 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 | API-09 | Relatório diário com data 2026-02-30 | 400 | Passou |
 | API-10 | `GET /personalizacao` sem login | 200, padrão branco/preto/laranja | Passou |
 | API-12 | Banco antigo, sem as colunas do troco | Colunas `troco_valor`/`troco_forma` criadas sozinhas no primeiro uso | Passou |
+| API-13 | `GET /vendas/historico` sem login | 401 | Passou |
 | API-11 | `PUT /personalizacao` sem login (mesmo com logo de 600 KB no corpo) | 401 (e não 413) | Passou |
 
 ### Front-end (manuais, no navegador)
@@ -113,6 +115,9 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 | FE-16 | Recebido menor que o valor da venda | Aviso "O valor recebido é menor que o valor da venda." e botão desabilitado | A testar |
 | FE-18 | Tocar em "Valor certinho" | Recebido = valor da venda, "Sem troco", venda registrada sem troco | A testar |
 | FE-15 | Trocar a forma de Dinheiro para Pix depois de marcar troco | O bloco do troco some e a venda vai sem troco | A testar |
+| FE-19 | Histórico: corrigir o valor de uma venda | Histórico, dashboard e relatórios mostram o novo valor | A testar |
+| FE-20 | Histórico: filtrar por Pix e buscar por observação | Só aparecem as vendas que batem; total filtrado | A testar |
+| FE-21 | Gerente no histórico | Vê as vendas, sem os botões Corrigir/Apagar | A testar |
 | FE-09 | Personalização: trocar cor ou logo | Pré-visualiza na hora; sair sem salvar volta ao que estava | A testar |
 | FE-10 | Personalização salva | Balcão, login e painel mostram a nova logo e as cores (em outro aparelho, ao recarregar) | A testar |
 | FE-11 | Gerente logado | Não vê o menu Personalização | A testar |

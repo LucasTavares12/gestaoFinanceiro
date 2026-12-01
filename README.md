@@ -65,6 +65,7 @@ Automatizar o caderno de vendas: lançar cada venda em poucos toques, ter o tota
 | **Dashboard** | Vendido hoje, vendido no mês com a variação sobre o mês anterior, número de vendas e ticket médio do mês, melhor dia, gráfico de vendas por dia (passando o mouse mostra o total e a quantidade; clicando, abre o relatório do dia), totais por forma de pagamento (hoje e no mês) e as últimas vendas de hoje. |
 | **Relatório diário** | Escolhe o dia (setas, calendário ou botão "Hoje"). Mostra total, quantidade, ticket médio, o fechamento por forma de pagamento e a lista de vendas com hora, forma, observação e valor. Ao lado, a conta **recebido menos troco**: total recebido − troco em dinheiro (saiu da gaveta) − troco em Pix (saiu da conta) = total vendido. Em cada venda com troco aparecem o valor recebido e o troco. O master pode **corrigir** (inclusive o troco) ou **apagar** uma venda lançada errada. Botão **Imprimir**. |
 | **Relatório mensal** | Escolhe o mês. Mostra total do mês, variação sobre o mês anterior, quantidade, ticket médio, melhor dia, gráfico por dia, totais por forma de pagamento e uma tabela com a soma de cada dia (por forma e total), com a linha de total do mês. Clicar num dia abre o relatório diário. Botão **Imprimir**. |
+| **Histórico** | Todas as vendas dos **últimos 30 dias**, da mais nova para a mais antiga, agrupadas por dia (com o total de cada dia). Filtra por forma de pagamento e busca por observação ou valor. O master **corrige** ou **apaga** a venda ali mesmo, e o dashboard e os relatórios já mostram o valor corrigido. Vendas com mais de 30 dias saem do histórico, mas **continuam guardadas** e aparecem nos relatórios mensais. |
 | **Usuários** (só master) | Cria contas (nome, e-mail, senha e nível), redefine senhas e exclui contas. |
 | **Personalização** (só master) | Troca a **logo** (aparece no topo do painel, na tela do balcão e no login) e as **três cores principais**: fundo, textos/barra do topo e destaque. As mudanças aparecem na hora como pré-visualização e valem para todos depois de salvar. Não deixa salvar texto ilegível sobre o fundo. Botão para voltar ao padrão. |
 | **Primeiro acesso** | Enquanto não existe nenhuma conta, a tela de login pede os dados para criar a **conta master**. Depois disso, novas contas só são criadas pelo master. |
@@ -74,7 +75,7 @@ Automatizar o caderno de vendas: lançar cada venda em poucos toques, ter o tota
 | Nível | Acesso |
 |---|---|
 | **Funcionário** (sem conta) | Só a tela do balcão: registra vendas. Não vê totais nem relatórios. |
-| **Gerente** | Dashboard e relatórios diário e mensal. Não corrige nem apaga vendas e não gerencia usuários. |
+| **Gerente** | Dashboard, relatórios diário e mensal e histórico (só para ver). Não corrige nem apaga vendas e não gerencia usuários. |
 | **Master** | Acesso a tudo: dashboard, relatórios, corrigir e apagar vendas, gerenciar usuários e personalizar logo e cores. |
 
 - Sempre existe pelo menos uma conta master, e ninguém exclui a própria conta.
@@ -149,7 +150,7 @@ O backend é todo organizado em classes, separadas em camadas:
 
 | Pasta | O que contém |
 |---|---|
-| `server/src/module` | **Entidades e regras do domínio** (`Venda`, `Troco`, `FormaDePagamento`, `DataDaVenda`, `MesReferencia`, `ResumoDeVendas`, `ResumoDeTrocos`, `RelatorioDiario`, `RelatorioMensal`, `Usuario`, `PerfilDeAcesso`, `SenhaProtegida`, `RelogioDaLoja`, `Personalizacao`, `CorDoSistema`, `LogoDoSistema`). Cada entidade valida os próprios dados. |
+| `server/src/module` | **Entidades e regras do domínio** (`Venda`, `Troco`, `FormaDePagamento`, `DataDaVenda`, `MesReferencia`, `ResumoDeVendas`, `ResumoDeTrocos`, `HistoricoDeVendas`, `RelatorioDiario`, `RelatorioMensal`, `Usuario`, `PerfilDeAcesso`, `SenhaProtegida`, `RelogioDaLoja`, `Personalizacao`, `CorDoSistema`, `LogoDoSistema`). Cada entidade valida os próprios dados. |
 | `server/src/services` | **Serviços**: casos de uso que combinam entidades e repositórios (`VendaService`, `RelatorioService`, `AutenticacaoService`, `UsuarioService`, `PersonalizacaoService`). |
 | `server/src/repositories` | **Repositórios**: leitura e gravação no MySQL (`VendaRepository`, `UsuarioRepository`, `PersonalizacaoRepository`). Todos herdam da classe abstrata `Repositorio`. |
 | `server/src/controllers` | **Controllers**: recebem as requisições HTTP e chamam os serviços. Todos herdam da classe base `Controlador`. |
@@ -169,6 +170,7 @@ Pilares da orientação a objetos aplicados:
 |---|---|---|
 | `POST /vendas` | Público (balcão) | Registra uma venda no dia de hoje |
 | `GET /vendas?data=AAAA-MM-DD` | Master e gerente | Vendas de um dia |
+| `GET /vendas/historico` | Master e gerente | Vendas dos últimos 30 dias, mais recentes primeiro |
 | `PUT /vendas/:id` · `DELETE /vendas/:id` | Master | Corrige ou apaga uma venda |
 | `GET /relatorios/dashboard` | Master e gerente | Hoje + mês atual |
 | `GET /relatorios/diario?data=AAAA-MM-DD` | Master e gerente | Relatório de um dia |
@@ -197,6 +199,7 @@ O frontend segue a mesma ideia: as regras de exibição ficam em classes de mode
 | **Data da venda** | O dia da venda (a "página do caderno"), sempre uma data real do calendário. |
 | **Resumo de vendas** | A soma do fim do expediente: total, quantidade, ticket médio e total por forma de pagamento. Soma em centavos para o total bater exatamente. |
 | **Relatório diário** | As vendas de um dia e o resumo delas. |
+| **Histórico de vendas** | As vendas dos últimos 30 dias (contando hoje), das mais novas para as mais antigas. |
 | **Relatório mensal** | O resumo de cada dia do mês, o resumo do mês, o melhor dia e a comparação com o mês anterior. |
 | **Usuário** | Conta que entra com e-mail e senha. |
 | **Perfil de acesso** | O nível da conta: master ou gerente. |

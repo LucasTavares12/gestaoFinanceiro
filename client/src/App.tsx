@@ -6,6 +6,7 @@ import { DashboardPage } from "./pages/painel/DashboardPage";
 import { RelatorioDiarioPage } from "./pages/painel/RelatorioDiarioPage";
 import { RelatorioMensalPage } from "./pages/painel/RelatorioMensalPage";
 import { UsuariosPage } from "./pages/painel/UsuariosPage";
+import { HistoricoPage } from "./pages/painel/HistoricoPage";
 import { PersonalizacaoPage } from "./pages/painel/PersonalizacaoPage";
 import "./App.css";
 
@@ -21,6 +22,7 @@ function App() {
         <Route index element={<DashboardPage />} />
         <Route path="diario" element={<RelatorioDiarioPage />} />
         <Route path="mensal" element={<RelatorioMensalPage />} />
+        <Route path="historico" element={<HistoricoPage />} />
         <Route path="usuarios" element={<UsuariosPage />} />
         <Route path="personalizacao" element={<PersonalizacaoPage />} />
       </Route>

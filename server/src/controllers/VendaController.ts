@@ -28,6 +28,15 @@ export class VendaController extends Controlador {
     }
   }
 
+  /** GET /vendas/historico: últimos 30 dias, mais recentes primeiro. */
+  public async historico(req: Request, res: Response): Promise<void> {
+    try {
+      res.json(await this.servico.historico());
+    } catch (erro) {
+      this.responderErro(res, erro);
+    }
+  }
+
   public async corrigir(req: Request, res: Response): Promise<void> {
     try {
       const id = this.lerId(req.params.id, "Venda inválida.");

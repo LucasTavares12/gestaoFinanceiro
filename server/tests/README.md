@@ -21,6 +21,7 @@ Os testes não precisam do banco de dados: testam as classes isoladas.
 | `DatasEMeses.test.ts` | `DataDaVenda`, `MesReferencia` e o `RelogioDaLoja` (dia certo no fuso de Brasília). |
 | `Relatorios.test.ts` | `ResumoDeVendas` (somas exatas, por forma, ticket médio) e `RelatorioMensal`. |
 | `Usuario.test.ts` | Contas: hash da senha, login, validações e níveis de acesso. |
+| `Historico.test.ts` | Período do histórico (30 dias), ordem das vendas e `somarDias`. |
 | `Troco.test.ts` | Troco da venda em dinheiro: opcional, em dinheiro ou Pix, e a soma das saídas nos relatórios. |
 | `Personalizacao.test.ts` | Logo e cores: padrão, formato das cores, contraste mínimo entre texto e fundo, validação da logo. |
 

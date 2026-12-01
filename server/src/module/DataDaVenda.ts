@@ -31,6 +31,13 @@ export class DataDaVenda {
     return new DataDaVenda(RelogioDaLoja.hoje());
   }
 
+  /** O dia `dias` depois (ou antes, se negativo), sem problema de fuso ou virada de mês. */
+  public somarDias(dias: number): DataDaVenda {
+    const data = new Date(`${this.valor}T00:00:00Z`);
+    data.setUTCDate(data.getUTCDate() + dias);
+    return new DataDaVenda(data.toISOString().slice(0, 10));
+  }
+
   public getMes(): MesReferencia {
     return MesReferencia.de(this.valor.slice(0, 7));
   }
