@@ -2,7 +2,7 @@
 
 Sistema web para registrar as vendas do dia de uma loja de roupas e fechar o caixa no fim do expediente, substituindo o caderno de anotações.
 
-> **Situação atual:** estrutura do projeto pronta (client, server, banco, Docker e CI). As funcionalidades descritas abaixo são o escopo planejado e serão implementadas nas próximas etapas.
+> **Situação atual:** primeira versão funcionando: lançamento de vendas no balcão, login com níveis de acesso, dashboard e relatórios diário e mensal. O sistema vai sendo melhorado ao longo do desenvolvimento.
 
 ---
 
@@ -32,29 +32,59 @@ Automatizar o caderno de vendas: lançar cada venda em poucos toques, ter o tota
 
 ### Como funciona de maneira geral
 
-1. Ao abrir o sistema, aparece o **dia de hoje** (a "página do caderno").
-2. A cada venda, o vendedor informa o **valor** e a **forma de pagamento** (dinheiro, Pix, cartão de débito ou cartão de crédito) e, se quiser, uma observação.
-3. A lista de vendas do dia e o **total** vão sendo atualizados na hora.
-4. No fim do expediente, o **fechamento do caixa** mostra o total do dia e quanto entrou em cada forma de pagamento.
-5. Dias anteriores podem ser consultados a qualquer momento, e os relatórios mostram o desempenho do mês.
+**No balcão (funcionários, sem login):**
+
+1. A tela inicial já abre pronta para lançar: mostra o **dia de hoje** (a "página do caderno").
+2. A cada venda, o funcionário digita o **valor**, toca na **forma de pagamento** (dinheiro, Pix, cartão de débito ou cartão de crédito) e, se quiser, escreve uma observação.
+3. A venda é gravada no sistema e já entra nas somas do dia e do mês.
+
+**No painel (com e-mail e senha):**
+
+- O botão **Entrar** da tela inicial leva ao login.
+- O **dashboard** mostra o vendido hoje, o vendido no mês (comparado com o mês anterior), o número de vendas, o ticket médio, o melhor dia, um gráfico com o total de cada dia do mês e quanto entrou em cada forma de pagamento.
+- O **relatório diário** mostra todas as vendas de um dia, o total e o fechamento por forma de pagamento.
+- O **relatório mensal** mostra a soma de cada dia e a soma do mês.
 
 ---
 
 ## 2. Funcionalidades
 
-| Funcionalidade | Como funciona | Situação |
-|---|---|---|
-| **Lançar venda** | Informa valor e forma de pagamento (e uma observação opcional). A venda entra no dia de hoje. | Planejado |
-| **Vendas do dia** | Lista as vendas do dia em ordem de horário, com o total sempre atualizado. Dá para corrigir ou apagar uma venda lançada errada. | Planejado |
-| **Fechamento do caixa** | Total do dia, quantidade de vendas, ticket médio e o valor por forma de pagamento (útil para conferir a gaveta de dinheiro e o extrato da maquininha). | Planejado |
-| **Consultar outro dia** | Escolhe uma data e vê a "página" daquele dia, como folhear o caderno. | Planejado |
-| **Relatórios** | Faturamento do mês, comparação com o mês anterior, melhor dia, gráfico por dia e faturamento por forma de pagamento. | Planejado |
-| **Acesso com login** | Só quem tem conta acessa o sistema. | Planejado |
+### Tela do balcão (pública)
+
+| Funcionalidade | Como funciona |
+|---|---|
+| **Registrar venda** | Campo de valor "estilo maquininha" (os números entram como centavos: digitar 4990 vira R$ 49,90), quatro botões grandes para a forma de pagamento e observação opcional. A venda entra sempre no dia de hoje (horário de Brasília). |
+| **Confirmação** | Depois de registrar, aparece "Venda de R$ X (Pix) registrada" e o formulário limpa para a próxima venda. |
+| **Registradas agora** | Lista das últimas vendas lançadas naquele aparelho, para o funcionário conferir. Correções são feitas pelo master no painel. |
+
+### Painel (com login)
+
+| Funcionalidade | Como funciona |
+|---|---|
+| **Dashboard** | Vendido hoje, vendido no mês com a variação sobre o mês anterior, número de vendas e ticket médio do mês, melhor dia, gráfico de vendas por dia (passando o mouse mostra o total e a quantidade; clicando, abre o relatório do dia), totais por forma de pagamento (hoje e no mês) e as últimas vendas de hoje. |
+| **Relatório diário** | Escolhe o dia (setas, calendário ou botão "Hoje"). Mostra total, quantidade, ticket médio, o fechamento por forma de pagamento e a lista de vendas com hora, forma, observação e valor. O master pode **corrigir** ou **apagar** uma venda lançada errada. Botão **Imprimir**. |
+| **Relatório mensal** | Escolhe o mês. Mostra total do mês, variação sobre o mês anterior, quantidade, ticket médio, melhor dia, gráfico por dia, totais por forma de pagamento e uma tabela com a soma de cada dia (por forma e total), com a linha de total do mês. Clicar num dia abre o relatório diário. Botão **Imprimir**. |
+| **Usuários** (só master) | Cria contas (nome, e-mail, senha e nível), redefine senhas e exclui contas. |
+| **Primeiro acesso** | Enquanto não existe nenhuma conta, a tela de login pede os dados para criar a **conta master**. Depois disso, novas contas só são criadas pelo master. |
+
+### Níveis de acesso
+
+| Nível | Acesso |
+|---|---|
+| **Funcionário** (sem conta) | Só a tela do balcão: registra vendas. Não vê totais nem relatórios. |
+| **Gerente** | Dashboard e relatórios diário e mensal. Não corrige nem apaga vendas e não gerencia usuários. |
+| **Master** | Acesso a tudo: dashboard, relatórios, corrigir e apagar vendas e gerenciar usuários. |
+
+- Sempre existe pelo menos uma conta master, e ninguém exclui a própria conta.
+- As permissões são conferidas no servidor, não só na tela.
+- As senhas são guardadas apenas como hash (scrypt), nunca em texto.
+- O login e o lançamento de vendas têm limite de tentativas por minuto, contra abuso.
 
 ### Visual
 
-- Telas **responsivas**: pensadas para uso no celular, no balcão, e também no computador.
+- Telas **responsivas**: a tela do balcão é pensada para o celular; no painel, as tabelas viram cartões e as janelas sobem de baixo.
 - Tema claro e escuro conforme o sistema do aparelho.
+- Relatórios prontos para impressão.
 
 ---
 
@@ -64,7 +94,7 @@ Sem entrar em detalhes técnicos, o sistema pode ser entendido como um conjunto 
 
 | Parte | Função |
 |---|---|
-| Telas da loja | Onde o vendedor lança as vendas, vê o dia, fecha o caixa e consulta os relatórios. |
+| Telas da loja | O balcão, onde o funcionário lança as vendas, e o painel, onde o master e o gerente acompanham o dashboard e os relatórios. |
 | Regras das vendas | Parte responsável por validar e organizar as vendas: valor positivo, forma de pagamento válida, somas do dia e do mês. |
 | Armazenamento das informações | Parte responsável por guardar todas as vendas com segurança. |
 
@@ -117,19 +147,34 @@ O backend é todo organizado em classes, separadas em camadas:
 
 | Pasta | O que contém |
 |---|---|
-| `server/src/module` | **Entidades e regras do domínio** (ex: `Venda`, `FormaDePagamento`, `FechamentoDoCaixa`). Cada entidade valida os próprios dados. |
-| `server/src/services` | **Serviços**: casos de uso que combinam entidades e repositórios (ex: lançar venda, fechar o caixa do dia). |
-| `server/src/repositories` | **Repositórios**: leitura e gravação no MySQL. Todos herdam da classe abstrata `Repositorio`. |
+| `server/src/module` | **Entidades e regras do domínio** (`Venda`, `FormaDePagamento`, `DataDaVenda`, `MesReferencia`, `ResumoDeVendas`, `RelatorioDiario`, `RelatorioMensal`, `Usuario`, `PerfilDeAcesso`, `SenhaProtegida`, `RelogioDaLoja`). Cada entidade valida os próprios dados. |
+| `server/src/services` | **Serviços**: casos de uso que combinam entidades e repositórios (`VendaService`, `RelatorioService`, `AutenticacaoService`, `UsuarioService`). |
+| `server/src/repositories` | **Repositórios**: leitura e gravação no MySQL (`VendaRepository`, `UsuarioRepository`). Todos herdam da classe abstrata `Repositorio`. |
 | `server/src/controllers` | **Controllers**: recebem as requisições HTTP e chamam os serviços. Todos herdam da classe base `Controlador`. |
-| `server/src/erros` | **Hierarquia de erros** (`ErroDaAplicacao` → validação, não encontrado, conflito), cada um com o seu status HTTP. |
-| `server/src/middlewares` | Tratamento de erros inesperados (e, futuramente, autenticação). |
+| `server/src/erros` | **Hierarquia de erros** (`ErroDaAplicacao` → validação 400, autenticação 401, acesso 403, não encontrado 404, conflito 409). |
+| `server/src/middlewares` | Autenticação e nível de acesso, limite de requisições e tratamento de erros inesperados. |
 
 Pilares da orientação a objetos aplicados:
 
-- **Encapsulamento:** atributos privados com métodos que aplicam as regras (ex: uma `Venda` não aceita valor zero ou negativo).
+- **Encapsulamento:** atributos privados com métodos que aplicam as regras (ex: uma `Venda` não aceita valor zero ou negativo, e só muda por `corrigir()`, que confere tudo antes de alterar; o `Usuario` nunca expõe o hash da senha).
 - **Herança:** `Repositorio` → repositórios; `Controlador` → controllers; `ErroDaAplicacao` → tipos de erro; `ApiClient` → serviços do frontend.
-- **Polimorfismo:** cada tipo de erro define o seu `status` HTTP.
-- **Abstração:** classes abstratas (`Repositorio`, `Controlador`, `ErroDaAplicacao`, `ApiClient`) e objetos de valor (ex: `Dinheiro`).
+- **Polimorfismo:** cada tipo de erro define o seu `status` HTTP; o `Controlador` responde qualquer um deles do mesmo jeito.
+- **Abstração:** classes abstratas (`Repositorio`, `Controlador`, `ErroDaAplicacao`, `ApiClient`) e objetos de valor (`DataDaVenda`, `MesReferencia`, `FormaDePagamento`, `PerfilDeAcesso`).
+
+### Rotas da API
+
+| Método e rota | Quem usa | O que faz |
+|---|---|---|
+| `POST /vendas` | Público (balcão) | Registra uma venda no dia de hoje |
+| `GET /vendas?data=AAAA-MM-DD` | Master e gerente | Vendas de um dia |
+| `PUT /vendas/:id` · `DELETE /vendas/:id` | Master | Corrige ou apaga uma venda |
+| `GET /relatorios/dashboard` | Master e gerente | Hoje + mês atual |
+| `GET /relatorios/diario?data=AAAA-MM-DD` | Master e gerente | Relatório de um dia |
+| `GET /relatorios/mensal?mes=AAAA-MM` | Master e gerente | Relatório de um mês |
+| `POST /login` · `GET /sessao` | Todos com conta | Entrar e conferir o login |
+| `GET` · `POST /configuracao-inicial` | Primeiro acesso | Cria a conta master enquanto não há nenhuma conta |
+| `GET` · `POST /usuarios` · `PUT /usuarios/:id/senha` · `DELETE /usuarios/:id` | Master | Gestão das contas |
+| `GET /health` · `GET /health/db` | Verificação | API e banco no ar |
 
 O frontend segue a mesma ideia: as regras de exibição ficam em classes de modelo (`client/src/models`) e o acesso à API em classes de serviço (`client/src/services`), que herdam de `ApiClient`.
 
@@ -143,10 +188,13 @@ O frontend segue a mesma ideia: as regras de exibição ficam em classes de mode
 |---|---|
 | **Venda** | Cada linha do antigo caderno: data, valor, forma de pagamento e observação. |
 | **Forma de pagamento** | Como o cliente pagou: dinheiro, Pix, cartão de débito ou cartão de crédito. |
-| **Dia de vendas** | A "página do caderno": reúne as vendas de uma data e calcula o total. |
-| **Fechamento do caixa** | Resumo do fim do expediente: total, quantidade de vendas, ticket médio e total por forma de pagamento. |
-| **Relatório mensal** | Calcula o faturamento e os indicadores do mês. |
-| **Usuário** | Conta de acesso ao sistema (planejado). |
+| **Data da venda** | O dia da venda (a "página do caderno"), sempre uma data real do calendário. |
+| **Resumo de vendas** | A soma do fim do expediente: total, quantidade, ticket médio e total por forma de pagamento. Soma em centavos para o total bater exatamente. |
+| **Relatório diário** | As vendas de um dia e o resumo delas. |
+| **Relatório mensal** | O resumo de cada dia do mês, o resumo do mês, o melhor dia e a comparação com o mês anterior. |
+| **Usuário** | Conta que entra com e-mail e senha. |
+| **Perfil de acesso** | O nível da conta: master ou gerente. |
+| **Relógio da loja** | Diz que dia é hoje no fuso da loja (horário de Brasília). |
 
 ---
 
@@ -154,10 +202,11 @@ O frontend segue a mesma ideia: as regras de exibição ficam em classes de mode
 
 | Elementos | Como se relacionam | Explicação |
 |---|---|---|
-| Dia de vendas e Venda | Um dia tem várias vendas | Igual a uma página do caderno com várias linhas. |
+| Data da venda e Venda | Um dia tem várias vendas | Igual a uma página do caderno com várias linhas. |
 | Venda e Forma de pagamento | Cada venda tem uma forma de pagamento | Permite separar quanto entrou em dinheiro, Pix e cartão. |
-| Fechamento do caixa e Dia de vendas | Cada dia tem um fechamento | O fechamento soma as vendas do dia. |
-| Relatório mensal e Dia de vendas | Um mês reúne vários dias | Permite comparar dias e meses. |
+| Relatório diário e Resumo de vendas | Cada dia tem um resumo | O resumo soma as vendas do dia (o fechamento do caixa). |
+| Relatório mensal e Resumo de vendas | Um mês tem um resumo por dia e um do mês | Permite comparar dias e meses. |
+| Usuário e Perfil de acesso | Cada conta tem um nível | Define o que a conta pode ver e alterar no painel. |
 
 ---
 
@@ -168,13 +217,16 @@ O frontend segue a mesma ideia: as regras de exibição ficam em classes de mode
 | **Vendas** (data, valor, forma de pagamento, observação) | São o coração do sistema: substituem as linhas do caderno. |
 | **Data de cada venda** | Separa as vendas por dia, como as páginas do caderno. |
 | **Forma de pagamento** | Permite conferir o dinheiro da gaveta e os valores da maquininha e do Pix. |
-| **Contas de acesso** | Controlam quem pode lançar e consultar as vendas (planejado). |
+| **Contas de acesso** | Controlam quem pode consultar os relatórios e alterar as vendas. |
 
 ### Tabelas do banco
 
 | Tabela | Conteúdo |
 |---|---|
-| `vendas` | `id`, `data_venda`, `valor` (decimal, em reais), `forma_pagamento` (`DINHEIRO`, `PIX`, `CARTAO_DEBITO`, `CARTAO_CREDITO`), `observacao`, `criado_em` |
+| `vendas` | `id`, `data_venda`, `valor` (decimal, em reais), `forma_pagamento` (`DINHEIRO`, `PIX`, `CARTAO_DEBITO`, `CARTAO_CREDITO`), `observacao`, `criado_em` (hora do lançamento) |
+| `usuarios` | `id`, `nome`, `email` (único), `senha_hash`, `perfil` (`MASTER`, `GERENTE`), `criado_em` |
+
+As tabelas também são criadas sozinhas na primeira vez que o sistema as usa.
 
 ---
 
@@ -198,7 +250,7 @@ O frontend segue a mesma ideia: as regras de exibição ficam em classes de mode
    mysql -u root -p < server/database/gestaofinanceiro.sql
    ```
 
-2. **Server:** copie `server/.env.example` para `server/.env` e preencha os dados do MySQL. Depois:
+2. **Server:** copie `server/.env.example` para `server/.env` e preencha os dados do MySQL e o `TOKEN_SEGREDO` (um texto aleatório longo, usado para assinar os logins). Depois:
 
    ```bash
    cd server
@@ -216,7 +268,7 @@ O frontend segue a mesma ideia: as regras de exibição ficam em classes de mode
    npm run dev
    ```
 
-   O site abre no endereço mostrado no terminal (normalmente `http://localhost:5173`).
+   O site abre no endereço mostrado no terminal (normalmente `http://localhost:5173`). A tela inicial é a do balcão; o painel fica em `/painel`. No primeiro acesso, clique em **Entrar** e crie a conta master.
 
 ### Comandos disponíveis
 
@@ -268,6 +320,6 @@ Se algum passo falhar, o Pull Request aparece como reprovado e o motivo pode ser
 
 ## 9. Conclusão
 
-O projeto busca acabar com o caderno de vendas da loja. Cada venda passa a ser lançada no sistema na hora em que acontece, o total do dia é calculado automaticamente e o fechamento do caixa mostra quanto entrou em cada forma de pagamento, sem contas na calculadora.
+O projeto busca acabar com o caderno de vendas da loja. Cada venda passa a ser lançada pelo funcionário na hora em que acontece, o total do dia é calculado automaticamente e o fechamento do caixa mostra quanto entrou em cada forma de pagamento, sem contas na calculadora. O responsável pela loja entra com e-mail e senha e encontra tudo pronto: o dashboard, o relatório de cada dia e a soma do mês.
 
 Com o histórico guardado no banco de dados, a loja ganha segurança (nada se perde com uma página rasgada) e uma visão clara do próprio faturamento: o dono passa a comparar dias e meses e a tomar decisões com base em números, e não em memória.

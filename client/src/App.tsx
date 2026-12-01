@@ -1,11 +1,29 @@
-import { Route, Routes } from "react-router-dom";
-import { InicioPage } from "./pages/InicioPage";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { RegistrarVendaPage } from "./pages/RegistrarVendaPage";
+import { EntrarPage } from "./pages/EntrarPage";
+import { PainelLayout } from "./pages/painel/PainelLayout";
+import { DashboardPage } from "./pages/painel/DashboardPage";
+import { RelatorioDiarioPage } from "./pages/painel/RelatorioDiarioPage";
+import { RelatorioMensalPage } from "./pages/painel/RelatorioMensalPage";
+import { UsuariosPage } from "./pages/painel/UsuariosPage";
 import "./App.css";
 
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<InicioPage />} />
+      {/* Balcão: funcionários lançam as vendas, sem login */}
+      <Route path="/" element={<RegistrarVendaPage />} />
+      <Route path="/entrar" element={<EntrarPage />} />
+
+      {/* Painel: precisa de login (master ou gerente) */}
+      <Route path="/painel" element={<PainelLayout />}>
+        <Route index element={<DashboardPage />} />
+        <Route path="diario" element={<RelatorioDiarioPage />} />
+        <Route path="mensal" element={<RelatorioMensalPage />} />
+        <Route path="usuarios" element={<UsuariosPage />} />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

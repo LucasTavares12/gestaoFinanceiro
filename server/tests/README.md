@@ -17,6 +17,10 @@ Os testes não precisam do banco de dados: testam as classes isoladas.
 | Arquivo | O que testa |
 |---|---|
 | `Erros.test.ts` | Hierarquia de erros: cada tipo tem o seu status HTTP e herda de `ErroDaAplicacao`. |
+| `Venda.test.ts` | Regras da venda: valor positivo e em centavos, forma de pagamento válida, observação, correção. |
+| `DatasEMeses.test.ts` | `DataDaVenda`, `MesReferencia` e o `RelogioDaLoja` (dia certo no fuso de Brasília). |
+| `Relatorios.test.ts` | `ResumoDeVendas` (somas exatas, por forma, ticket médio) e `RelatorioMensal`. |
+| `Usuario.test.ts` | Contas: hash da senha, login, validações e níveis de acesso. |
 
 ## Como escrever um teste novo
 

@@ -14,9 +14,18 @@ O site abre em `http://localhost:5173`.
 
 ## Organização
 
+| Rota | Página |
+|---|---|
+| `/` | Balcão: registrar venda (sem login) |
+| `/entrar` | Login e primeiro acesso (criação da conta master) |
+| `/painel` | Dashboard |
+| `/painel/diario?data=AAAA-MM-DD` | Relatório diário |
+| `/painel/mensal?mes=AAAA-MM` | Relatório mensal |
+| `/painel/usuarios` | Usuários (só master) |
+
 | Pasta | O que contém |
 |---|---|
-| `src/pages` | Páginas, uma por rota (registradas em `App.tsx`). |
+| `src/pages` | Páginas, uma por rota (registradas em `App.tsx`). As do painel ficam em `pages/painel`. |
 | `src/components` | Componentes reutilizáveis das telas. |
 | `src/hooks` | Hooks do React. |
 | `src/models` | Classes com regras de exibição (ex: `Dinheiro` formata valores em reais). |

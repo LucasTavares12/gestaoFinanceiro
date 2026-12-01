@@ -5,6 +5,14 @@ export class Dinheiro {
     currency: "BRL",
   });
 
+  // Para eixos de gráfico, onde falta espaço ("R$ 1,2 mil").
+  private static readonly FORMATO_COMPACTO = new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    notation: "compact",
+    maximumFractionDigits: 1,
+  });
+
   private readonly valor: number;
 
   constructor(valor: number) {
@@ -13,5 +21,9 @@ export class Dinheiro {
 
   public formatar(): string {
     return Dinheiro.FORMATO.format(this.valor);
+  }
+
+  public formatarCompacto(): string {
+    return Dinheiro.FORMATO_COMPACTO.format(this.valor);
   }
 }

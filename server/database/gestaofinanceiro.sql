@@ -18,3 +18,16 @@ CREATE TABLE IF NOT EXISTS `vendas` (
   PRIMARY KEY (`id`),
   KEY `idx_vendas_data` (`data_venda`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Contas que entram com e-mail e senha. A primeira (MASTER) é criada pela tela de login,
+-- no primeiro acesso. Funcionários do balcão não têm conta.
+CREATE TABLE IF NOT EXISTS `usuarios` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `nome` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `senha_hash` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `perfil` enum('MASTER','GERENTE') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `criado_em` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_usuarios_email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

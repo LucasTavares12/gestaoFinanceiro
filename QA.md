@@ -54,21 +54,49 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 
 ## 5. Casos de teste
 
-### Back-end
+### Back-end — testes automatizados (`npm test`, 26 casos)
+
+| ID | Caso | Resultado esperado | Arquivo |
+|---|---|---|---|
+| BE-01 | Cada tipo de erro carrega o seu status HTTP | 400, 404, 409 | `Erros.test.ts` |
+| BE-02 | Venda com valor zero, negativo, vazio, texto ou acima do máximo | Recusada (400) | `Venda.test.ts` |
+| BE-03 | Venda com forma de pagamento desconhecida | Recusada (400) | `Venda.test.ts` |
+| BE-04 | Valor "49,90" (com vírgula) e arredondamento para centavos | 49,90 / 1001 centavos | `Venda.test.ts` |
+| BE-05 | Corrigir venda com dado inválido | Nada muda (não fica pela metade) | `Venda.test.ts` |
+| BE-06 | Data inexistente (31/02) ou fora do formato | Recusada (400) | `DatasEMeses.test.ts` |
+| BE-07 | "Hoje" às 23h em Brasília com o servidor em UTC | Continua sendo o mesmo dia | `DatasEMeses.test.ts` |
+| BE-08 | Soma 0,10 + 0,20 | 0,30 exato | `Relatorios.test.ts` |
+| BE-09 | Resumo por forma de pagamento, ticket médio e percentual | Valores corretos; vazio não divide por zero | `Relatorios.test.ts` |
+| BE-10 | Relatório mensal: todos os dias, melhor dia, dias futuros, variação | Valores corretos | `Relatorios.test.ts` |
+| BE-11 | Senha guardada só como hash; login confere senha certa e recusa errada | OK | `Usuario.test.ts` |
+| BE-12 | Conta com nome, e-mail, senha curta ou perfil inválidos | Recusada (400) | `Usuario.test.ts` |
+
+### Back-end — testes da API (manuais, com `curl`)
 
 | ID | Caso | Resultado esperado | Situação |
 |---|---|---|---|
-| BE-01 | Cada tipo de erro carrega o seu status HTTP | Validação 400, não encontrado 404, conflito 409 | Automatizado (`Erros.test.ts`) |
-| BE-02 | `GET /health/db` com o MySQL ligado | `{"status":"ok","database":"conectado"}` | Manual |
+| API-01 | `POST /vendas` sem login | 201, venda no dia de hoje | Passou |
+| API-02 | Relatórios sem login | 401 | Passou |
+| API-03 | Criar master no primeiro acesso / tentar criar um segundo | 201 / 409 | Passou |
+| API-04 | Login com senha errada | 401 "E-mail ou senha inválidos." | Passou |
+| API-05 | Gerente vê o dashboard | 200 | Passou |
+| API-06 | Gerente tenta apagar venda ou listar usuários | 403 | Passou |
+| API-07 | Master corrige e apaga venda | 200 / 204 | Passou |
+| API-08 | Master tenta excluir a própria conta | 409 | Passou |
+| API-09 | Relatório diário com data 2026-02-30 | 400 | Passou |
 
-### Front-end
+### Front-end (manuais, no navegador)
 
 | ID | Caso | Resultado esperado | Situação |
 |---|---|---|---|
-| FE-01 | Abrir a página inicial com server e banco ligados | Mostra "Servidor e banco de dados conectados." | Manual |
-| FE-02 | Abrir a página inicial com o server desligado | Mostra "Não foi possível falar com o servidor." | Manual |
-
-Novos casos são adicionados à medida que as funcionalidades forem implementadas.
+| FE-01 | Digitar 4990 no valor | Mostra R$ 49,90 | A testar |
+| FE-02 | Registrar sem escolher a forma de pagamento | Botão desabilitado | A testar |
+| FE-03 | Registrar venda | Mensagem de sucesso, formulário limpo, venda na lista "Registradas agora" | A testar |
+| FE-04 | Primeiro acesso → criar conta master | Entra direto no dashboard | A testar |
+| FE-05 | Dashboard e relatórios com vendas | Totais batem com as vendas lançadas | A testar |
+| FE-06 | Clicar num dia do gráfico / da tabela mensal | Abre o relatório diário daquele dia | A testar |
+| FE-07 | Gerente logado | Não vê o menu Usuários nem os botões Corrigir/Apagar | A testar |
+| FE-08 | Telas no celular (375px) | Sem rolagem horizontal; tabela de vendas vira cartões | Conferido por captura de tela |
 
 ---
 

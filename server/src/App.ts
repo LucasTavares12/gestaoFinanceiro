@@ -1,19 +1,54 @@
 import express, { Express } from "express";
 import cors from "cors";
 import { HealthController } from "./controllers/HealthController";
+import { VendaController } from "./controllers/VendaController";
+import { RelatorioController } from "./controllers/RelatorioController";
+import { AutenticacaoController } from "./controllers/AutenticacaoController";
+import { UsuarioController } from "./controllers/UsuarioController";
 import { ErrorHandlerMiddleware } from "./middlewares/ErrorHandlerMiddleware";
+import { AutenticacaoMiddleware } from "./middlewares/AutenticacaoMiddleware";
+import { LimiteDeRequisicoes } from "./middlewares/LimiteDeRequisicoes";
+import { AutenticacaoService } from "./services/AutenticacaoService";
 
 /**
  * Classe responsável por montar a aplicação Express: middlewares, rotas
- * e o próprio servidor HTTP. Novos controllers (Venda, Fechamento do dia...)
- * serão registrados em `configurarRotas()` à medida que forem criados.
+ * e o próprio servidor HTTP.
+ *
+ * Rotas públicas: lançar venda (tela do balcão), login e primeiro acesso.
+ * Rotas do painel (com login): relatórios e dashboard (master e gerente);
+ * corrigir/apagar vendas e gerenciar usuários (só master).
  */
 export class App {
   private static readonly PORTA_PADRAO = 3000;
 
   private readonly app: Express;
   private readonly healthController = new HealthController();
+  private readonly vendaController = new VendaController();
+  private readonly relatorioController = new RelatorioController();
+  private readonly usuarioController = new UsuarioController();
   private readonly errorHandlerMiddleware = new ErrorHandlerMiddleware();
+
+  // Controller de login e middleware compartilham o mesmo serviço (mesmo segredo de assinatura).
+  private readonly autenticacaoService = new AutenticacaoService();
+  private readonly autenticacaoController = new AutenticacaoController(this.autenticacaoService);
+  private readonly autenticacaoMiddleware = new AutenticacaoMiddleware(this.autenticacaoService);
+
+  private readonly limiteDeLogin = new LimiteDeRequisicoes(
+    10,
+    "Muitas tentativas de login. Aguarde um minuto e tente de novo."
+  );
+  private readonly limiteDeVendas = new LimiteDeRequisicoes(
+    60,
+    "Muitas vendas enviadas em pouco tempo. Aguarde um minuto e tente de novo."
+  );
+
+  /** Colocado antes do handler nas rotas que exigem login. */
+  private readonly exigirLogin: express.RequestHandler = (req, res, next) =>
+    this.autenticacaoMiddleware.verificar(req, res, next);
+
+  /** Depois de `exigirLogin`: só a conta master. */
+  private readonly soMaster: express.RequestHandler = (req, res, next) =>
+    this.autenticacaoMiddleware.exigirAcessoTotal(req, res, next);
 
   constructor() {
     this.app = express();
@@ -31,6 +66,66 @@ export class App {
   private configurarRotas(): void {
     this.app.get("/health", (req, res) => this.healthController.check(req, res));
     this.app.get("/health/db", (req, res) => this.healthController.checkDatabase(req, res));
+
+    this.configurarRotasDeAutenticacao();
+    this.configurarRotasDeVendas();
+    this.configurarRotasDeRelatorios();
+    this.configurarRotasDeUsuarios();
+  }
+
+  private configurarRotasDeAutenticacao(): void {
+    const limite: express.RequestHandler = (req, res, next) => this.limiteDeLogin.verificar(req, res, next);
+
+    this.app.post("/login", limite, (req, res) => this.autenticacaoController.entrar(req, res));
+    this.app.get("/configuracao-inicial", (req, res) =>
+      this.autenticacaoController.configuracaoInicial(req, res)
+    );
+    this.app.post("/configuracao-inicial", limite, (req, res) =>
+      this.autenticacaoController.criarMasterInicial(req, res)
+    );
+    this.app.get("/sessao", this.exigirLogin, (req, res) => this.autenticacaoController.sessao(req, res));
+  }
+
+  private configurarRotasDeVendas(): void {
+    const limite: express.RequestHandler = (req, res, next) => this.limiteDeVendas.verificar(req, res, next);
+
+    // Público: é a tela do balcão, que os funcionários usam sem login.
+    this.app.post("/vendas", limite, (req, res) => this.vendaController.registrar(req, res));
+
+    this.app.get("/vendas", this.exigirLogin, (req, res) => this.vendaController.listar(req, res));
+    this.app.put("/vendas/:id", this.exigirLogin, this.soMaster, (req, res) =>
+      this.vendaController.corrigir(req, res)
+    );
+    this.app.delete("/vendas/:id", this.exigirLogin, this.soMaster, (req, res) =>
+      this.vendaController.excluir(req, res)
+    );
+  }
+
+  private configurarRotasDeRelatorios(): void {
+    this.app.get("/relatorios/dashboard", this.exigirLogin, (req, res) =>
+      this.relatorioController.dashboard(req, res)
+    );
+    this.app.get("/relatorios/diario", this.exigirLogin, (req, res) =>
+      this.relatorioController.diario(req, res)
+    );
+    this.app.get("/relatorios/mensal", this.exigirLogin, (req, res) =>
+      this.relatorioController.mensal(req, res)
+    );
+  }
+
+  private configurarRotasDeUsuarios(): void {
+    this.app.get("/usuarios", this.exigirLogin, this.soMaster, (req, res) =>
+      this.usuarioController.listar(req, res)
+    );
+    this.app.post("/usuarios", this.exigirLogin, this.soMaster, (req, res) =>
+      this.usuarioController.criar(req, res)
+    );
+    this.app.put("/usuarios/:id/senha", this.exigirLogin, this.soMaster, (req, res) =>
+      this.usuarioController.redefinirSenha(req, res)
+    );
+    this.app.delete("/usuarios/:id", this.exigirLogin, this.soMaster, (req, res) =>
+      this.usuarioController.excluir(req, res)
+    );
   }
 
   /** Precisa ser registrado DEPOIS das rotas: só assim o Express sabe que é um error handler. */
