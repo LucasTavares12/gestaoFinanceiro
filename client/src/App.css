@@ -365,7 +365,130 @@
   }
 }
 
+/* ---------- Troco (venda em dinheiro) ---------- */
+.bloco-troco {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 4px 14px 14px;
+  border-left: 3px solid var(--destaque);
+  border-radius: 0 10px 10px 0;
+  background: var(--superficie-2);
+}
+
+.seletor-duas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.opcao-forma.opcao-baixa {
+  flex-direction: row;
+  min-height: 52px;
+}
+
+.opcao-forma.opcao-baixa svg {
+  width: 20px;
+  height: 20px;
+}
+
+.recebido-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.recebido-linha .opcao-forma {
+  padding: 0 16px;
+}
+
+.recebido-linha .opcao-forma:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.troco-a-devolver strong {
+  font-size: 1.15rem;
+}
+
+.conta-troco {
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.conta-troco-erro {
+  color: var(--erro);
+  font-weight: 600;
+}
+
+.conta-do-caixa li {
+  font-variant-numeric: tabular-nums;
+}
+
+.conta-do-caixa .saida {
+  color: var(--texto-2);
+  white-space: nowrap;
+}
+
+.conta-do-caixa li.conta-resultado {
+  border-top: 2px solid var(--borda-forte);
+  border-bottom: none;
+}
+
+.troco-da-venda {
+  display: block;
+  color: var(--texto-2);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+@media (min-width: 900px) {
+  .grade-duas.grade-fechamento {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+
 /* ---------- Tela do balcão ---------- */
+.confirmacao-venda {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 20px 20px;
+  text-align: center;
+}
+
+.confirmacao-icone {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--sucesso-fundo);
+  color: var(--sucesso);
+}
+
+.confirmacao-venda h2 {
+  margin-top: 6px;
+  font-size: 1.15rem;
+}
+
+.confirmacao-valor {
+  font-size: 2.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.confirmacao-detalhe {
+  justify-content: center;
+}
+
+.confirmacao-venda .botao-grande {
+  margin-top: 16px;
+}
+
 .topo-balcao {
   margin-bottom: 16px;
 }

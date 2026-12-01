@@ -54,7 +54,7 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 
 ## 5. Casos de teste
 
-### Back-end — testes automatizados (`npm test`, 31 casos)
+### Back-end — testes automatizados (`npm test`, 36 casos)
 
 | ID | Caso | Resultado esperado | Arquivo |
 |---|---|---|---|
@@ -71,6 +71,10 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 | BE-11 | Senha guardada só como hash; login confere senha certa e recusa errada | OK | `Usuario.test.ts` |
 | BE-12 | Conta com nome, e-mail, senha curta ou perfil inválidos | Recusada (400) | `Usuario.test.ts` |
 | BE-13 | Personalização padrão; cor em formato inválido; contraste WCAG | Branco/preto/laranja; recusada (400); 21 para preto e branco | `Personalizacao.test.ts` |
+| BE-15 | Venda de R$ 49,90 com troco de R$ 50,10 (dinheiro ou Pix) / valor certinho | Recebido R$ 100,00 / sem troco, recebido = venda | `Troco.test.ts` |
+| BE-16 | Troco em venda que não é dinheiro, troco em cartão, zero ou texto | Recusado (400) | `Troco.test.ts` |
+| BE-17 | Corrigir venda tirando o troco ou trocando para cartão com troco | Tira o troco / recusa sem mudar nada | `Troco.test.ts` |
+| BE-18 | Resumo com trocos em dinheiro e Pix | Total vendido = soma das vendas = total recebido − trocos | `Troco.test.ts` |
 | BE-14 | Texto ilegível sobre o fundo, destaque igual ao fundo, logo que não é imagem ou grande demais | Recusada (400) | `Personalizacao.test.ts` |
 
 ### Back-end — testes da API (manuais, com `curl`)
@@ -87,6 +91,7 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 | API-08 | Master tenta excluir a própria conta | 409 | Passou |
 | API-09 | Relatório diário com data 2026-02-30 | 400 | Passou |
 | API-10 | `GET /personalizacao` sem login | 200, padrão branco/preto/laranja | Passou |
+| API-12 | Banco antigo, sem as colunas do troco | Colunas `troco_valor`/`troco_forma` criadas sozinhas no primeiro uso | Passou |
 | API-11 | `PUT /personalizacao` sem login (mesmo com logo de 600 KB no corpo) | 401 (e não 413) | Passou |
 
 ### Front-end (manuais, no navegador)
@@ -95,12 +100,19 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 |---|---|---|---|
 | FE-01 | Digitar 4990 no valor | Mostra R$ 49,90 | A testar |
 | FE-02 | Registrar sem escolher a forma de pagamento | Botão desabilitado | A testar |
-| FE-03 | Registrar venda | Mensagem de sucesso, formulário limpo, venda na lista "Registradas agora" | A testar |
+| FE-03 | Registrar venda | Tela "Venda registrada" com o resumo; venda na lista "Registradas agora" | A testar |
+| FE-17 | Tocar em "Registrar outra venda" | Volta ao formulário com valor, forma, troco e observação em branco, cursor no valor | A testar |
 | FE-04 | Primeiro acesso → criar conta master | Entra direto no dashboard | A testar |
 | FE-05 | Dashboard e relatórios com vendas | Totais batem com as vendas lançadas | A testar |
 | FE-06 | Clicar num dia do gráfico / da tabela mensal | Abre o relatório diário daquele dia | A testar |
 | FE-07 | Gerente logado | Não vê o menu Usuários nem os botões Corrigir/Apagar | A testar |
 | FE-08 | Telas no celular (375px) | Sem rolagem horizontal; tabela de vendas vira cartões | Conferido por captura de tela |
+| FE-12 | Balcão: venda de R$ 49,90, escolher Dinheiro, recebido R$ 100,00 | Mostra "Troco a devolver: R$ 50,10" e a escolha Dinheiro / Pix | A testar |
+| FE-13 | Dinheiro sem informar o recebido nem tocar em "Valor certinho" | Botão Registrar desabilitado | A testar |
+| FE-14 | Registrar com troco em Pix | Relatório: total vendido R$ 49,90; recebido R$ 100,00 − troco em Pix R$ 50,10 | A testar |
+| FE-16 | Recebido menor que o valor da venda | Aviso "O valor recebido é menor que o valor da venda." e botão desabilitado | A testar |
+| FE-18 | Tocar em "Valor certinho" | Recebido = valor da venda, "Sem troco", venda registrada sem troco | A testar |
+| FE-15 | Trocar a forma de Dinheiro para Pix depois de marcar troco | O bloco do troco some e a venda vai sem troco | A testar |
 | FE-09 | Personalização: trocar cor ou logo | Pré-visualiza na hora; sair sem salvar volta ao que estava | A testar |
 | FE-10 | Personalização salva | Balcão, login e painel mostram a nova logo e as cores (em outro aparelho, ao recarregar) | A testar |
 | FE-11 | Gerente logado | Não vê o menu Personalização | A testar |

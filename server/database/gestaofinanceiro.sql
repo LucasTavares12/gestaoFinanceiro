@@ -8,12 +8,17 @@ CREATE DATABASE IF NOT EXISTS `gestaofinanceiro`
 USE `gestaofinanceiro`;
 
 -- Cada linha do antigo caderno: uma venda do dia, com o valor e a forma de pagamento.
+-- Venda em dinheiro pode ter troco (saída de caixa): troco_valor + troco_forma (dinheiro ou Pix).
+-- `valor` é o valor da venda (soma dos produtos); o cliente entregou valor + troco_valor.
+-- Sem troco (valor certinho), as duas colunas ficam NULL.
 CREATE TABLE IF NOT EXISTS `vendas` (
   `id` int NOT NULL AUTO_INCREMENT,
   `data_venda` date NOT NULL,
   `valor` decimal(10,2) NOT NULL,
   `forma_pagamento` enum('DINHEIRO','PIX','CARTAO_DEBITO','CARTAO_CREDITO') COLLATE utf8mb4_unicode_ci NOT NULL,
   `observacao` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `troco_valor` decimal(10,2) DEFAULT NULL,
+  `troco_forma` enum('DINHEIRO','PIX') COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `criado_em` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_vendas_data` (`data_venda`)

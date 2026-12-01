@@ -3,6 +3,7 @@ import { Aviso } from "../../components/Aviso";
 import { CartaoIndicador } from "../../components/CartaoIndicador";
 import { GraficoVendasPorDia } from "../../components/GraficoVendasPorDia";
 import { IconeFormaDePagamento } from "../../components/Icones";
+import { ContaDoCaixa } from "../../components/ContaDoCaixa";
 import { TotaisPorFormaDePagamento } from "../../components/TotaisPorFormaDePagamento";
 import { VariacaoTexto } from "../../components/VariacaoTexto";
 import { useRequisicao } from "../../hooks/useRequisicao";
@@ -90,6 +91,14 @@ export function DashboardPage() {
           <h2 className="titulo-secao">{mesAtual.formatar()} por forma de pagamento</h2>
           <TotaisPorFormaDePagamento resumo={mes.resumo} />
         </section>
+        <section className="cartao">
+          <h2 className="titulo-secao">Hoje: recebido menos troco</h2>
+          <ContaDoCaixa resumo={hoje.resumo} />
+        </section>
+        <section className="cartao">
+          <h2 className="titulo-secao">{mesAtual.formatar()}: recebido menos troco</h2>
+          <ContaDoCaixa resumo={mes.resumo} />
+        </section>
       </div>
 
       <section className="cartao">
@@ -108,6 +117,13 @@ export function DashboardPage() {
                 <span className="com-icone">
                   <IconeFormaDePagamento forma={venda.formaPagamento} tamanho={18} />
                   {DataDaVenda.hora(venda.criadoEm)} · {venda.formaPagamentoNome}
+                  {venda.troco && (
+                    <span className="texto-secundario">
+                      {" "}
+                      · recebido {new Dinheiro(venda.valorRecebido).formatar()} − troco{" "}
+                      {new Dinheiro(venda.troco.valor).formatar()} ({venda.troco.formaNome})
+                    </span>
+                  )}
                   {venda.observacao && <span className="texto-secundario"> · {venda.observacao}</span>}
                 </span>
                 <strong>{new Dinheiro(venda.valor).formatar()}</strong>

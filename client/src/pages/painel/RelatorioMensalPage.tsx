@@ -4,6 +4,7 @@ import { Aviso } from "../../components/Aviso";
 import { CartaoIndicador } from "../../components/CartaoIndicador";
 import { GraficoVendasPorDia } from "../../components/GraficoVendasPorDia";
 import { IconeSeta } from "../../components/Icones";
+import { ContaDoCaixa } from "../../components/ContaDoCaixa";
 import { TotaisPorFormaDePagamento } from "../../components/TotaisPorFormaDePagamento";
 import { VariacaoTexto } from "../../components/VariacaoTexto";
 import { useRequisicao } from "../../hooks/useRequisicao";
@@ -100,10 +101,16 @@ export function RelatorioMensalPage() {
             <GraficoVendasPorDia dias={dados.dias} onSelecionarDia={abrirDia} />
           </section>
 
-          <section className="cartao">
-            <h2 className="titulo-secao">Por forma de pagamento</h2>
-            <TotaisPorFormaDePagamento resumo={dados.resumo} />
-          </section>
+          <div className="grade-duas grade-fechamento">
+            <section className="cartao">
+              <h2 className="titulo-secao">Por forma de pagamento</h2>
+              <TotaisPorFormaDePagamento resumo={dados.resumo} />
+            </section>
+            <section className="cartao">
+              <h2 className="titulo-secao">Recebido menos troco</h2>
+              <ContaDoCaixa resumo={dados.resumo} />
+            </section>
+          </div>
 
           <section className="cartao">
             <h2 className="titulo-secao">Soma de cada dia</h2>

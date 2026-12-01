@@ -1,4 +1,4 @@
-import { Pool } from "mysql2/promise";
+import { Pool, RowDataPacket } from "mysql2/promise";
 import { Database } from "../database/Database";
 
 /**
@@ -20,16 +20,37 @@ export abstract class Repositorio {
    * para as tabelas novas não dependerem de um script SQL manual.
    */
   protected garantirTabela(sqlCriacao: string): Promise<void> {
-    let pronta = Repositorio.tabelasProntas.get(sqlCriacao);
+    return Repositorio.umaVez(sqlCriacao, async () => {
+      await this.pool.query(sqlCriacao);
+    });
+  }
+
+  /**
+   * Acrescenta uma coluna nova numa tabela que já existia antes dela (ex: o troco
+   * nas vendas). O MySQL não tem "ADD COLUMN IF NOT EXISTS", então confere antes.
+   */
+  protected garantirColuna(tabela: string, coluna: string, definicao: string): Promise<void> {
+    return Repositorio.umaVez(`coluna:${tabela}.${coluna}`, async () => {
+      const [linhas] = await this.pool.execute<RowDataPacket[]>(
+        `SELECT 1 FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
+        [tabela, coluna]
+      );
+      if (linhas.length === 0) {
+        await this.pool.query(`ALTER TABLE \`${tabela}\` ADD COLUMN \`${coluna}\` ${definicao}`);
+      }
+    });
+  }
+
+  /** Roda `acao` uma vez por execução; se falhar, tenta de novo na próxima chamada. */
+  private static umaVez(chave: string, acao: () => Promise<void>): Promise<void> {
+    let pronta = Repositorio.tabelasProntas.get(chave);
     if (!pronta) {
-      pronta = this.pool
-        .query(sqlCriacao)
-        .then(() => undefined)
-        .catch((erro) => {
-          Repositorio.tabelasProntas.delete(sqlCriacao); // tenta de novo na próxima chamada
-          throw erro;
-        });
-      Repositorio.tabelasProntas.set(sqlCriacao, pronta);
+      pronta = acao().catch((erro) => {
+        Repositorio.tabelasProntas.delete(chave);
+        throw erro;
+      });
+      Repositorio.tabelasProntas.set(chave, pronta);
     }
     return pronta;
   }

@@ -43,6 +43,12 @@ export function TabelaDeVendas({ vendas, podeAlterar, onEditar, onApagar }: Prop
             <td data-rotulo="Observação" className="texto-secundario">{venda.observacao ?? "—"}</td>
             <td data-rotulo="Valor" className="numero">
               <strong>{new Dinheiro(venda.valor).formatar()}</strong>
+              {venda.troco && (
+                <span className="troco-da-venda">
+                  recebido {new Dinheiro(venda.valorRecebido).formatar()}
+                  <br />− troco {new Dinheiro(venda.troco.valor).formatar()} · {venda.troco.formaNome}
+                </span>
+              )}
             </td>
             {podeAlterar && (
               <td className="acoes">

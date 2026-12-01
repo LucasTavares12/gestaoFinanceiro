@@ -54,7 +54,8 @@ Automatizar o caderno de vendas: lançar cada venda em poucos toques, ter o tota
 | Funcionalidade | Como funciona |
 |---|---|
 | **Registrar venda** | Campo de valor "estilo maquininha" (os números entram como centavos: digitar 4990 vira R$ 49,90), quatro botões grandes para a forma de pagamento e observação opcional. A venda entra sempre no dia de hoje (horário de Brasília). |
-| **Confirmação** | Depois de registrar, aparece "Venda de R$ X (Pix) registrada" e o formulário limpa para a próxima venda. |
+| **Pagamento em dinheiro e troco** | O valor digitado é sempre o **valor da venda** (a soma dos produtos). Escolhendo **dinheiro**, aparece o campo **Valor recebido** (o que o cliente entregou): o sistema calcula o **troco a devolver** (recebido − venda) e pergunta se ele foi devolvido em **dinheiro** ou em **Pix**. Se o cliente entregou o valor exato, basta tocar em **Valor certinho**. O troco fica registrado como saída. |
+| **Confirmação** | Depois de registrar, o formulário dá lugar a um resumo da venda (valor, forma, hora e, se houver, recebido e troco) e ao botão **Registrar outra venda**, que volta ao formulário com todos os campos em branco. |
 | **Registradas agora** | Lista das últimas vendas lançadas naquele aparelho, para o funcionário conferir. Correções são feitas pelo master no painel. |
 
 ### Painel (com login)
@@ -62,7 +63,7 @@ Automatizar o caderno de vendas: lançar cada venda em poucos toques, ter o tota
 | Funcionalidade | Como funciona |
 |---|---|
 | **Dashboard** | Vendido hoje, vendido no mês com a variação sobre o mês anterior, número de vendas e ticket médio do mês, melhor dia, gráfico de vendas por dia (passando o mouse mostra o total e a quantidade; clicando, abre o relatório do dia), totais por forma de pagamento (hoje e no mês) e as últimas vendas de hoje. |
-| **Relatório diário** | Escolhe o dia (setas, calendário ou botão "Hoje"). Mostra total, quantidade, ticket médio, o fechamento por forma de pagamento e a lista de vendas com hora, forma, observação e valor. O master pode **corrigir** ou **apagar** uma venda lançada errada. Botão **Imprimir**. |
+| **Relatório diário** | Escolhe o dia (setas, calendário ou botão "Hoje"). Mostra total, quantidade, ticket médio, o fechamento por forma de pagamento e a lista de vendas com hora, forma, observação e valor. Ao lado, a conta **recebido menos troco**: total recebido − troco em dinheiro (saiu da gaveta) − troco em Pix (saiu da conta) = total vendido. Em cada venda com troco aparecem o valor recebido e o troco. O master pode **corrigir** (inclusive o troco) ou **apagar** uma venda lançada errada. Botão **Imprimir**. |
 | **Relatório mensal** | Escolhe o mês. Mostra total do mês, variação sobre o mês anterior, quantidade, ticket médio, melhor dia, gráfico por dia, totais por forma de pagamento e uma tabela com a soma de cada dia (por forma e total), com a linha de total do mês. Clicar num dia abre o relatório diário. Botão **Imprimir**. |
 | **Usuários** (só master) | Cria contas (nome, e-mail, senha e nível), redefine senhas e exclui contas. |
 | **Personalização** (só master) | Troca a **logo** (aparece no topo do painel, na tela do balcão e no login) e as **três cores principais**: fundo, textos/barra do topo e destaque. As mudanças aparecem na hora como pré-visualização e valem para todos depois de salvar. Não deixa salvar texto ilegível sobre o fundo. Botão para voltar ao padrão. |
@@ -148,7 +149,7 @@ O backend é todo organizado em classes, separadas em camadas:
 
 | Pasta | O que contém |
 |---|---|
-| `server/src/module` | **Entidades e regras do domínio** (`Venda`, `FormaDePagamento`, `DataDaVenda`, `MesReferencia`, `ResumoDeVendas`, `RelatorioDiario`, `RelatorioMensal`, `Usuario`, `PerfilDeAcesso`, `SenhaProtegida`, `RelogioDaLoja`, `Personalizacao`, `CorDoSistema`, `LogoDoSistema`). Cada entidade valida os próprios dados. |
+| `server/src/module` | **Entidades e regras do domínio** (`Venda`, `Troco`, `FormaDePagamento`, `DataDaVenda`, `MesReferencia`, `ResumoDeVendas`, `ResumoDeTrocos`, `RelatorioDiario`, `RelatorioMensal`, `Usuario`, `PerfilDeAcesso`, `SenhaProtegida`, `RelogioDaLoja`, `Personalizacao`, `CorDoSistema`, `LogoDoSistema`). Cada entidade valida os próprios dados. |
 | `server/src/services` | **Serviços**: casos de uso que combinam entidades e repositórios (`VendaService`, `RelatorioService`, `AutenticacaoService`, `UsuarioService`, `PersonalizacaoService`). |
 | `server/src/repositories` | **Repositórios**: leitura e gravação no MySQL (`VendaRepository`, `UsuarioRepository`, `PersonalizacaoRepository`). Todos herdam da classe abstrata `Repositorio`. |
 | `server/src/controllers` | **Controllers**: recebem as requisições HTTP e chamam os serviços. Todos herdam da classe base `Controlador`. |
@@ -189,7 +190,9 @@ O frontend segue a mesma ideia: as regras de exibição ficam em classes de mode
 
 | Entidade | Papel no sistema |
 |---|---|
-| **Venda** | Cada linha do antigo caderno: data, valor, forma de pagamento e observação. |
+| **Venda** | Cada linha do antigo caderno: data, valor da venda, forma de pagamento, observação e, se foi em dinheiro com troco, o troco. Valor recebido = venda + troco. |
+| **Troco** | Saída de caixa numa venda em dinheiro: valor devolvido e se foi em dinheiro ou Pix. Opcional. |
+| **Resumo de trocos** | A soma das saídas de troco de um dia ou mês, separada em dinheiro e Pix. |
 | **Forma de pagamento** | Como o cliente pagou: dinheiro, Pix, cartão de débito ou cartão de crédito. |
 | **Data da venda** | O dia da venda (a "página do caderno"), sempre uma data real do calendário. |
 | **Resumo de vendas** | A soma do fim do expediente: total, quantidade, ticket médio e total por forma de pagamento. Soma em centavos para o total bater exatamente. |

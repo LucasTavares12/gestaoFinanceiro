@@ -7,6 +7,8 @@ export interface DadosDeVendaRecebidos {
   valor: unknown;
   formaPagamento: unknown;
   observacao?: unknown;
+  /** `null` (sem troco) ou `{ valor, forma }` — só em venda paga em dinheiro. */
+  troco?: unknown;
 }
 
 /** Casos de uso das vendas: lançar (balcão), listar, corrigir e apagar (master). */
@@ -15,7 +17,7 @@ export class VendaService {
 
   /** O funcionário lança a venda; ela entra sempre no dia de hoje da loja. */
   public registrar(dados: DadosDeVendaRecebidos): Promise<Venda> {
-    const venda = Venda.nova(dados.valor, dados.formaPagamento, dados.observacao);
+    const venda = Venda.nova(dados.valor, dados.formaPagamento, dados.observacao, undefined, dados.troco);
     return this.repositorio.salvar(venda);
   }
 
@@ -25,7 +27,7 @@ export class VendaService {
 
   public async corrigir(id: number, dados: DadosDeVendaRecebidos): Promise<Venda> {
     const venda = await this.buscar(id);
-    venda.corrigir(dados.valor, dados.formaPagamento, dados.observacao);
+    venda.corrigir(dados.valor, dados.formaPagamento, dados.observacao, dados.troco);
     await this.repositorio.atualizar(venda);
     return venda;
   }

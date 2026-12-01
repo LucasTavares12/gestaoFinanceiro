@@ -2,14 +2,33 @@
 
 export type CodigoFormaDePagamento = "DINHEIRO" | "PIX" | "CARTAO_DEBITO" | "CARTAO_CREDITO";
 export type CodigoPerfil = "MASTER" | "GERENTE";
+/** O troco só é devolvido em dinheiro ou em Pix. */
+export type CodigoFormaDoTroco = "DINHEIRO" | "PIX";
+
+/** Troco devolvido numa venda paga em dinheiro (saída de caixa). */
+export interface TrocoDTO {
+  valor: number;
+  forma: CodigoFormaDoTroco;
+  formaNome: string;
+}
+
+export interface NovoTrocoDTO {
+  valor: number;
+  forma: CodigoFormaDoTroco;
+}
 
 export interface VendaDTO {
   id: number;
   data: string;
+  /** Valor da venda (a soma dos produtos). */
   valor: number;
+  /** Quanto o cliente entregou: valor da venda + troco. */
+  valorRecebido: number;
   formaPagamento: CodigoFormaDePagamento;
   formaPagamentoNome: string;
   observacao: string | null;
+  /** `null` quando não precisou de troco (ou a venda não foi em dinheiro). */
+  troco: TrocoDTO | null;
   criadoEm: string;
 }
 
@@ -17,6 +36,7 @@ export interface NovaVendaDTO {
   valor: number;
   formaPagamento: CodigoFormaDePagamento;
   observacao: string;
+  troco: NovoTrocoDTO | null;
 }
 
 export interface TotalPorFormaDTO {
@@ -28,10 +48,18 @@ export interface TotalPorFormaDTO {
 }
 
 export interface ResumoDTO {
+  /** Total vendido (soma dos valores das vendas) = total recebido − troco. */
   total: number;
+  totalRecebido: number;
   quantidade: number;
   ticketMedio: number;
   porFormaDePagamento: TotalPorFormaDTO[];
+  /** Saídas de troco (descontadas do total recebido). */
+  troco: {
+    total: number;
+    quantidade: number;
+    porForma: { codigo: CodigoFormaDoTroco; nome: string; quantidade: number; total: number }[];
+  };
 }
 
 export interface RelatorioDiarioDTO {

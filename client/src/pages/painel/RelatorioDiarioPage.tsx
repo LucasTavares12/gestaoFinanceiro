@@ -4,6 +4,7 @@ import { Aviso } from "../../components/Aviso";
 import { CartaoIndicador } from "../../components/CartaoIndicador";
 import { IconeSeta } from "../../components/Icones";
 import { ModalCorrigirVenda } from "../../components/ModalCorrigirVenda";
+import { ContaDoCaixa } from "../../components/ContaDoCaixa";
 import { TabelaDeVendas } from "../../components/TabelaDeVendas";
 import { TotaisPorFormaDePagamento } from "../../components/TotaisPorFormaDePagamento";
 import { useRequisicao } from "../../hooks/useRequisicao";
@@ -98,10 +99,16 @@ export function RelatorioDiarioPage() {
             <CartaoIndicador titulo="Ticket médio" valor={new Dinheiro(dados.resumo.ticketMedio).formatar()} />
           </div>
 
-          <section className="cartao">
-            <h2 className="titulo-secao">Fechamento por forma de pagamento</h2>
-            <TotaisPorFormaDePagamento resumo={dados.resumo} />
-          </section>
+          <div className="grade-duas grade-fechamento">
+            <section className="cartao">
+              <h2 className="titulo-secao">Fechamento por forma de pagamento</h2>
+              <TotaisPorFormaDePagamento resumo={dados.resumo} />
+            </section>
+            <section className="cartao">
+              <h2 className="titulo-secao">Recebido menos troco</h2>
+              <ContaDoCaixa resumo={dados.resumo} />
+            </section>
+          </div>
 
           <section className="cartao">
             <h2 className="titulo-secao">Vendas do dia</h2>
