@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Aviso } from "../components/Aviso";
+import { Marca } from "../components/Marca";
 import { CampoDeValor } from "../components/CampoDeValor";
 import { IconeFormaDePagamento } from "../components/Icones";
 import { SeletorFormaDePagamento } from "../components/SeletorFormaDePagamento";
@@ -52,13 +53,12 @@ export function RegistrarVendaPage() {
   return (
     <div className="pagina-balcao">
       <header className="topo-balcao">
-        <div className="marca">
-          <span className="marca-icone" aria-hidden="true">R$</span>
-          <span>Gestão Financeira</span>
+        <div className="topo-balcao-linha">
+          <Marca />
+          <Link className="botao-secundario" to={SessaoUsuario.estaAtiva() ? "/painel" : "/entrar"}>
+            {SessaoUsuario.estaAtiva() ? "Abrir painel" : "Entrar"}
+          </Link>
         </div>
-        <Link className="botao-secundario" to={SessaoUsuario.estaAtiva() ? "/painel" : "/entrar"}>
-          {SessaoUsuario.estaAtiva() ? "Abrir painel" : "Entrar"}
-        </Link>
       </header>
 
       <main className="conteudo-balcao">

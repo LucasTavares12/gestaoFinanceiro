@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Aviso } from "../components/Aviso";
+import { Marca } from "../components/Marca";
 import { useRequisicao } from "../hooks/useRequisicao";
 import { AutenticacaoService } from "../services/AutenticacaoService";
 import { SessaoUsuario } from "../services/SessaoUsuario";
@@ -52,10 +53,7 @@ export function EntrarPage() {
   return (
     <div className="pagina-entrar">
       <main className="cartao cartao-entrar">
-        <div className="marca marca-centro">
-          <span className="marca-icone" aria-hidden="true">R$</span>
-          <span>Gestão Financeira</span>
-        </div>
+        <Marca centralizada />
 
         {primeiroAcesso.carregando && !primeiroAcesso.erro ? (
           <p className="texto-secundario">Carregando...</p>

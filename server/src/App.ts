@@ -5,6 +5,7 @@ import { VendaController } from "./controllers/VendaController";
 import { RelatorioController } from "./controllers/RelatorioController";
 import { AutenticacaoController } from "./controllers/AutenticacaoController";
 import { UsuarioController } from "./controllers/UsuarioController";
+import { PersonalizacaoController } from "./controllers/PersonalizacaoController";
 import { ErrorHandlerMiddleware } from "./middlewares/ErrorHandlerMiddleware";
 import { AutenticacaoMiddleware } from "./middlewares/AutenticacaoMiddleware";
 import { LimiteDeRequisicoes } from "./middlewares/LimiteDeRequisicoes";
@@ -16,7 +17,8 @@ import { AutenticacaoService } from "./services/AutenticacaoService";
  *
  * Rotas públicas: lançar venda (tela do balcão), login e primeiro acesso.
  * Rotas do painel (com login): relatórios e dashboard (master e gerente);
- * corrigir/apagar vendas e gerenciar usuários (só master).
+ * corrigir/apagar vendas, gerenciar usuários e personalizar logo e cores (só master).
+ * A personalização é lida sem login, porque o balcão também mostra a logo e as cores.
  */
 export class App {
   private static readonly PORTA_PADRAO = 3000;
@@ -26,6 +28,7 @@ export class App {
   private readonly vendaController = new VendaController();
   private readonly relatorioController = new RelatorioController();
   private readonly usuarioController = new UsuarioController();
+  private readonly personalizacaoController = new PersonalizacaoController();
   private readonly errorHandlerMiddleware = new ErrorHandlerMiddleware();
 
   // Controller de login e middleware compartilham o mesmo serviço (mesmo segredo de assinatura).
@@ -60,6 +63,8 @@ export class App {
 
   private configurarMiddlewares(): void {
     this.app.use(cors());
+    // A personalização leva a logo em base64: limite maior só nesta rota (as outras ficam com o padrão de 100 KB).
+    this.app.use("/personalizacao", express.json({ limit: "1mb" }));
     this.app.use(express.json());
   }
 
@@ -71,6 +76,7 @@ export class App {
     this.configurarRotasDeVendas();
     this.configurarRotasDeRelatorios();
     this.configurarRotasDeUsuarios();
+    this.configurarRotasDePersonalizacao();
   }
 
   private configurarRotasDeAutenticacao(): void {
@@ -125,6 +131,14 @@ export class App {
     );
     this.app.delete("/usuarios/:id", this.exigirLogin, this.soMaster, (req, res) =>
       this.usuarioController.excluir(req, res)
+    );
+  }
+
+  private configurarRotasDePersonalizacao(): void {
+    // Público: o balcão (sem login) e a tela de login também mostram a logo e as cores.
+    this.app.get("/personalizacao", (req, res) => this.personalizacaoController.buscar(req, res));
+    this.app.put("/personalizacao", this.exigirLogin, this.soMaster, (req, res) =>
+      this.personalizacaoController.salvar(req, res)
     );
   }
 

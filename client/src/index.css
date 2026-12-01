@@ -1,28 +1,46 @@
+/*
+ * As três cores principais vêm da aba Personalização do painel (padrão: branco,
+ * preto e laranja). O TemaDoSistema troca só as variáveis --cor-*; todos os outros
+ * tons são derivados delas aqui, então qualquer paleta escolhida fica coerente.
+ */
 :root {
   color-scheme: light;
-  --fundo: #f4f5f7;
-  --superficie: #ffffff;
-  --superficie-2: #f8f9fb;
-  --texto: #191919;
-  --texto-2: #5f6670;
-  --borda: #e3e6eb;
-  --borda-forte: #c9ced6;
-  --destaque: #1f3a5f;
-  --destaque-texto: #ffffff;
-  --destaque-suave: #e8eef6;
-  --foco: #257de0;
+  --cor-fundo: #ffffff;
+  --cor-texto: #111111;
+  --cor-destaque: #fb7b04;
+  --cor-sobre-destaque: #111111; /* calculada pelo contraste (Paleta.corSobreDestaque) */
 
-  /* Gráficos: série única (azul), grade e eixo discretos */
-  --serie-1: #257de0;
-  --serie-1-ativa: #1b64be;
-  --grade: #e7e7e7;
-  --eixo: #c2c2c2;
+  --superficie: var(--cor-fundo);
+  --fundo: color-mix(in srgb, var(--cor-texto) 4%, var(--cor-fundo));
+  --superficie-2: color-mix(in srgb, var(--cor-texto) 4%, var(--cor-fundo));
+  --texto: var(--cor-texto);
+  --texto-2: color-mix(in srgb, var(--cor-texto) 62%, var(--cor-fundo));
+  --borda: color-mix(in srgb, var(--cor-texto) 11%, var(--cor-fundo));
+  --borda-forte: color-mix(in srgb, var(--cor-texto) 24%, var(--cor-fundo));
+
+  --destaque: var(--cor-destaque);
+  --destaque-texto: var(--cor-sobre-destaque);
+  /* Destaque usado como cor de TEXTO sobre o fundo: puxado para a cor dos textos, para ter contraste. */
+  --destaque-tinta: color-mix(in srgb, var(--cor-destaque) 68%, var(--cor-texto));
+  --destaque-suave: color-mix(in srgb, var(--cor-destaque) 13%, var(--cor-fundo));
+  --foco: var(--cor-destaque);
+
+  /* Barra do topo (balcão e painel): cores invertidas. */
+  --topo: var(--cor-texto);
+  --topo-texto: var(--cor-fundo);
+  --topo-texto-2: color-mix(in srgb, var(--cor-fundo) 68%, var(--cor-texto));
+
+  /* Gráficos: série única na cor de destaque, grade e eixo discretos */
+  --serie-1: var(--cor-destaque);
+  --serie-1-ativa: var(--destaque-tinta);
+  --grade: color-mix(in srgb, var(--cor-texto) 9%, var(--cor-fundo));
+  --eixo: color-mix(in srgb, var(--cor-texto) 25%, var(--cor-fundo));
 
   /* Estados (sempre com ícone + texto) */
-  --sucesso: #006c10;
-  --sucesso-fundo: #e6f4e8;
-  --erro: #b42318;
-  --erro-fundo: #fdecea;
+  --sucesso: color-mix(in srgb, #16a34a 70%, var(--cor-texto));
+  --sucesso-fundo: color-mix(in srgb, #16a34a 12%, var(--cor-fundo));
+  --erro: color-mix(in srgb, #dc2626 78%, var(--cor-texto));
+  --erro-fundo: color-mix(in srgb, #dc2626 10%, var(--cor-fundo));
 
   --raio: 12px;
   --sombra: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
@@ -32,56 +50,6 @@
   color: var(--texto);
   background: var(--fundo);
   -webkit-font-smoothing: antialiased;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --fundo: #0b0b0b;
-    --superficie: #191919;
-    --superficie-2: #202124;
-    --texto: #efefef;
-    --texto-2: #9c9c9c;
-    --borda: #2c2f33;
-    --borda-forte: #44484e;
-    --destaque: #8fb3e6;
-    --destaque-texto: #0b1b2e;
-    --destaque-suave: #1c2735;
-    --foco: #338ced;
-    --serie-1: #338ced;
-    --serie-1-ativa: #6aabf1;
-    --grade: #303030;
-    --eixo: #474747;
-    --sucesso: #53c556;
-    --sucesso-fundo: #12261a;
-    --erro: #f87171;
-    --erro-fundo: #2c1414;
-    --sombra: none;
-  }
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --fundo: #0b0b0b;
-  --superficie: #191919;
-  --superficie-2: #202124;
-  --texto: #efefef;
-  --texto-2: #9c9c9c;
-  --borda: #2c2f33;
-  --borda-forte: #44484e;
-  --destaque: #8fb3e6;
-  --destaque-texto: #0b1b2e;
-  --destaque-suave: #1c2735;
-  --foco: #338ced;
-  --serie-1: #338ced;
-  --serie-1-ativa: #6aabf1;
-  --grade: #303030;
-  --eixo: #474747;
-  --sucesso: #53c556;
-  --sucesso-fundo: #12261a;
-  --erro: #f87171;
-  --erro-fundo: #2c1414;
-  --sombra: none;
 }
 
 * {
@@ -111,7 +79,7 @@ p {
 }
 
 a {
-  color: var(--destaque);
+  color: var(--destaque-tinta);
 }
 
 button,

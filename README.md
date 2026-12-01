@@ -65,6 +65,7 @@ Automatizar o caderno de vendas: lançar cada venda em poucos toques, ter o tota
 | **Relatório diário** | Escolhe o dia (setas, calendário ou botão "Hoje"). Mostra total, quantidade, ticket médio, o fechamento por forma de pagamento e a lista de vendas com hora, forma, observação e valor. O master pode **corrigir** ou **apagar** uma venda lançada errada. Botão **Imprimir**. |
 | **Relatório mensal** | Escolhe o mês. Mostra total do mês, variação sobre o mês anterior, quantidade, ticket médio, melhor dia, gráfico por dia, totais por forma de pagamento e uma tabela com a soma de cada dia (por forma e total), com a linha de total do mês. Clicar num dia abre o relatório diário. Botão **Imprimir**. |
 | **Usuários** (só master) | Cria contas (nome, e-mail, senha e nível), redefine senhas e exclui contas. |
+| **Personalização** (só master) | Troca a **logo** (aparece no topo do painel, na tela do balcão e no login) e as **três cores principais**: fundo, textos/barra do topo e destaque. As mudanças aparecem na hora como pré-visualização e valem para todos depois de salvar. Não deixa salvar texto ilegível sobre o fundo. Botão para voltar ao padrão. |
 | **Primeiro acesso** | Enquanto não existe nenhuma conta, a tela de login pede os dados para criar a **conta master**. Depois disso, novas contas só são criadas pelo master. |
 
 ### Níveis de acesso
@@ -73,7 +74,7 @@ Automatizar o caderno de vendas: lançar cada venda em poucos toques, ter o tota
 |---|---|
 | **Funcionário** (sem conta) | Só a tela do balcão: registra vendas. Não vê totais nem relatórios. |
 | **Gerente** | Dashboard e relatórios diário e mensal. Não corrige nem apaga vendas e não gerencia usuários. |
-| **Master** | Acesso a tudo: dashboard, relatórios, corrigir e apagar vendas e gerenciar usuários. |
+| **Master** | Acesso a tudo: dashboard, relatórios, corrigir e apagar vendas, gerenciar usuários e personalizar logo e cores. |
 
 - Sempre existe pelo menos uma conta master, e ninguém exclui a própria conta.
 - As permissões são conferidas no servidor, não só na tela.
@@ -83,7 +84,7 @@ Automatizar o caderno de vendas: lançar cada venda em poucos toques, ter o tota
 ### Visual
 
 - Telas **responsivas**: a tela do balcão é pensada para o celular; no painel, as tabelas viram cartões e as janelas sobem de baixo.
-- Tema claro e escuro conforme o sistema do aparelho.
+- Cores principais: **branco, preto e laranja** (fundo branco, textos e barra do topo pretos, botões e destaques laranja). O master pode trocar as três cores e a logo na aba Personalização; os outros tons (bordas, textos secundários, fundos suaves) são calculados a partir delas.
 - Relatórios prontos para impressão.
 
 ---
@@ -147,9 +148,9 @@ O backend é todo organizado em classes, separadas em camadas:
 
 | Pasta | O que contém |
 |---|---|
-| `server/src/module` | **Entidades e regras do domínio** (`Venda`, `FormaDePagamento`, `DataDaVenda`, `MesReferencia`, `ResumoDeVendas`, `RelatorioDiario`, `RelatorioMensal`, `Usuario`, `PerfilDeAcesso`, `SenhaProtegida`, `RelogioDaLoja`). Cada entidade valida os próprios dados. |
-| `server/src/services` | **Serviços**: casos de uso que combinam entidades e repositórios (`VendaService`, `RelatorioService`, `AutenticacaoService`, `UsuarioService`). |
-| `server/src/repositories` | **Repositórios**: leitura e gravação no MySQL (`VendaRepository`, `UsuarioRepository`). Todos herdam da classe abstrata `Repositorio`. |
+| `server/src/module` | **Entidades e regras do domínio** (`Venda`, `FormaDePagamento`, `DataDaVenda`, `MesReferencia`, `ResumoDeVendas`, `RelatorioDiario`, `RelatorioMensal`, `Usuario`, `PerfilDeAcesso`, `SenhaProtegida`, `RelogioDaLoja`, `Personalizacao`, `CorDoSistema`, `LogoDoSistema`). Cada entidade valida os próprios dados. |
+| `server/src/services` | **Serviços**: casos de uso que combinam entidades e repositórios (`VendaService`, `RelatorioService`, `AutenticacaoService`, `UsuarioService`, `PersonalizacaoService`). |
+| `server/src/repositories` | **Repositórios**: leitura e gravação no MySQL (`VendaRepository`, `UsuarioRepository`, `PersonalizacaoRepository`). Todos herdam da classe abstrata `Repositorio`. |
 | `server/src/controllers` | **Controllers**: recebem as requisições HTTP e chamam os serviços. Todos herdam da classe base `Controlador`. |
 | `server/src/erros` | **Hierarquia de erros** (`ErroDaAplicacao` → validação 400, autenticação 401, acesso 403, não encontrado 404, conflito 409). |
 | `server/src/middlewares` | Autenticação e nível de acesso, limite de requisições e tratamento de erros inesperados. |
@@ -174,6 +175,8 @@ Pilares da orientação a objetos aplicados:
 | `POST /login` · `GET /sessao` | Todos com conta | Entrar e conferir o login |
 | `GET` · `POST /configuracao-inicial` | Primeiro acesso | Cria a conta master enquanto não há nenhuma conta |
 | `GET` · `POST /usuarios` · `PUT /usuarios/:id/senha` · `DELETE /usuarios/:id` | Master | Gestão das contas |
+| `GET /personalizacao` | Público (todas as telas) | Logo e cores do sistema |
+| `PUT /personalizacao` | Master | Salva a logo e as cores |
 | `GET /health` · `GET /health/db` | Verificação | API e banco no ar |
 
 O frontend segue a mesma ideia: as regras de exibição ficam em classes de modelo (`client/src/models`) e o acesso à API em classes de serviço (`client/src/services`), que herdam de `ApiClient`.
@@ -195,6 +198,9 @@ O frontend segue a mesma ideia: as regras de exibição ficam em classes de mode
 | **Usuário** | Conta que entra com e-mail e senha. |
 | **Perfil de acesso** | O nível da conta: master ou gerente. |
 | **Relógio da loja** | Diz que dia é hoje no fuso da loja (horário de Brasília). |
+| **Personalização** | A identidade visual: logo e as três cores principais (fundo, textos e destaque). |
+| **Cor do sistema** | Uma cor no formato #RRGGBB, que sabe calcular o contraste com outra (WCAG). |
+| **Logo do sistema** | A imagem da logo (PNG, JPG, WEBP, GIF ou SVG, até 500 KB). |
 
 ---
 

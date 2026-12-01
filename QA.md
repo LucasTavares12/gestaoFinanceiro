@@ -54,7 +54,7 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 
 ## 5. Casos de teste
 
-### Back-end — testes automatizados (`npm test`, 26 casos)
+### Back-end — testes automatizados (`npm test`, 31 casos)
 
 | ID | Caso | Resultado esperado | Arquivo |
 |---|---|---|---|
@@ -70,6 +70,8 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 | BE-10 | Relatório mensal: todos os dias, melhor dia, dias futuros, variação | Valores corretos | `Relatorios.test.ts` |
 | BE-11 | Senha guardada só como hash; login confere senha certa e recusa errada | OK | `Usuario.test.ts` |
 | BE-12 | Conta com nome, e-mail, senha curta ou perfil inválidos | Recusada (400) | `Usuario.test.ts` |
+| BE-13 | Personalização padrão; cor em formato inválido; contraste WCAG | Branco/preto/laranja; recusada (400); 21 para preto e branco | `Personalizacao.test.ts` |
+| BE-14 | Texto ilegível sobre o fundo, destaque igual ao fundo, logo que não é imagem ou grande demais | Recusada (400) | `Personalizacao.test.ts` |
 
 ### Back-end — testes da API (manuais, com `curl`)
 
@@ -84,6 +86,8 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 | API-07 | Master corrige e apaga venda | 200 / 204 | Passou |
 | API-08 | Master tenta excluir a própria conta | 409 | Passou |
 | API-09 | Relatório diário com data 2026-02-30 | 400 | Passou |
+| API-10 | `GET /personalizacao` sem login | 200, padrão branco/preto/laranja | Passou |
+| API-11 | `PUT /personalizacao` sem login (mesmo com logo de 600 KB no corpo) | 401 (e não 413) | Passou |
 
 ### Front-end (manuais, no navegador)
 
@@ -97,6 +101,9 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 | FE-06 | Clicar num dia do gráfico / da tabela mensal | Abre o relatório diário daquele dia | A testar |
 | FE-07 | Gerente logado | Não vê o menu Usuários nem os botões Corrigir/Apagar | A testar |
 | FE-08 | Telas no celular (375px) | Sem rolagem horizontal; tabela de vendas vira cartões | Conferido por captura de tela |
+| FE-09 | Personalização: trocar cor ou logo | Pré-visualiza na hora; sair sem salvar volta ao que estava | A testar |
+| FE-10 | Personalização salva | Balcão, login e painel mostram a nova logo e as cores (em outro aparelho, ao recarregar) | A testar |
+| FE-11 | Gerente logado | Não vê o menu Personalização | A testar |
 
 ---
 

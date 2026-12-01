@@ -31,3 +31,15 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_usuarios_email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Identidade visual escolhida pelo master no painel (uma linha só, id = 1).
+-- Sem linha, o sistema usa o padrão: fundo branco, textos pretos e destaque laranja.
+CREATE TABLE IF NOT EXISTS `personalizacao` (
+  `id` tinyint NOT NULL,
+  `cor_fundo` char(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `cor_texto` char(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `cor_destaque` char(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `logo` mediumtext COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `atualizado_em` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

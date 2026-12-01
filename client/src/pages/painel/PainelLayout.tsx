@@ -1,4 +1,5 @@
 import { Navigate, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Marca } from "../../components/Marca";
 import { AutenticacaoService } from "../../services/AutenticacaoService";
 import { SessaoUsuario } from "../../services/SessaoUsuario";
 
@@ -23,10 +24,7 @@ export function PainelLayout() {
     <div className="pagina-painel">
       <header className="topo-painel">
         <div className="topo-painel-linha">
-          <div className="marca">
-            <span className="marca-icone" aria-hidden="true">R$</span>
-            <span>Gestão Financeira</span>
-          </div>
+          <Marca />
           <div className="usuario-logado">
             <span>
               {SessaoUsuario.getNome()}{" "}
@@ -48,9 +46,14 @@ export function PainelLayout() {
             Relatório mensal
           </NavLink>
           {SessaoUsuario.ehMaster() && (
-            <NavLink to="/painel/usuarios" className={classe}>
-              Usuários
-            </NavLink>
+            <>
+              <NavLink to="/painel/usuarios" className={classe}>
+                Usuários
+              </NavLink>
+              <NavLink to="/painel/personalizacao" className={classe}>
+                Personalização
+              </NavLink>
+            </>
           )}
           <NavLink to="/" className="menu-item menu-item-acao">
             + Registrar venda

@@ -69,6 +69,14 @@ export interface UsuarioDTO {
   criadoEm: string;
 }
 
+/** Logo (data URL ou null) e as três cores principais, no formato "#rrggbb". */
+export interface PersonalizacaoDTO {
+  corFundo: string;
+  corTexto: string;
+  corDestaque: string;
+  logo: string | null;
+}
+
 export interface NovoUsuarioDTO {
   nome: string;
   email: string;

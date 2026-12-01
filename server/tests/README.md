@@ -21,6 +21,7 @@ Os testes não precisam do banco de dados: testam as classes isoladas.
 | `DatasEMeses.test.ts` | `DataDaVenda`, `MesReferencia` e o `RelogioDaLoja` (dia certo no fuso de Brasília). |
 | `Relatorios.test.ts` | `ResumoDeVendas` (somas exatas, por forma, ticket médio) e `RelatorioMensal`. |
 | `Usuario.test.ts` | Contas: hash da senha, login, validações e níveis de acesso. |
+| `Personalizacao.test.ts` | Logo e cores: padrão, formato das cores, contraste mínimo entre texto e fundo, validação da logo. |
 
 ## Como escrever um teste novo
 
