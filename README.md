@@ -62,10 +62,10 @@ Automatizar o caderno de vendas: lançar cada venda em poucos toques, ter o tota
 
 | Funcionalidade | Como funciona |
 |---|---|
-| **Dashboard** | Vendido hoje, vendido no mês com a variação sobre o mês anterior, número de vendas e ticket médio do mês, melhor dia, gráfico de vendas por dia (passando o mouse mostra o total e a quantidade; clicando, abre o relatório do dia), totais por forma de pagamento (hoje e no mês) e as últimas vendas de hoje. |
+| **Dashboard** | Só o **mês atual** (o dia a dia fica no relatório diário): vendido no mês com a variação sobre o mês anterior, número de vendas, ticket médio, melhor dia, gráfico de vendas por dia (passando o mouse mostra o total e a quantidade; clicando, abre o relatório do dia), totais por forma de pagamento e recebido menos troco. |
 | **Relatório diário** | Escolhe o dia (setas, calendário ou botão "Hoje"). Mostra total, quantidade, ticket médio, o fechamento por forma de pagamento e a lista de vendas com hora, forma, observação e valor. Ao lado, a conta **recebido menos troco**: total recebido − troco em dinheiro (saiu da gaveta) − troco em Pix (saiu da conta) = total vendido. Em cada venda com troco aparecem o valor recebido e o troco. O master pode **corrigir** (inclusive o troco) ou **apagar** uma venda lançada errada. Botão **Imprimir**. |
 | **Relatório mensal** | Escolhe o mês. Mostra total do mês, variação sobre o mês anterior, quantidade, ticket médio, melhor dia, gráfico por dia, totais por forma de pagamento e uma tabela com a soma de cada dia (por forma e total), com a linha de total do mês. Clicar num dia abre o relatório diário. Botão **Imprimir**. |
-| **Histórico** | Todas as vendas dos **últimos 30 dias**, da mais nova para a mais antiga, agrupadas por dia (com o total de cada dia). Filtra por forma de pagamento e busca por observação ou valor. O master **corrige** ou **apaga** a venda ali mesmo, e o dashboard e os relatórios já mostram o valor corrigido. Vendas com mais de 30 dias saem do histórico, mas **continuam guardadas** e aparecem nos relatórios mensais. |
+| **Histórico** | Todas as vendas dos **últimos 30 dias**, da mais nova para a mais antiga, agrupadas por dia (com o total de cada dia). Cada dia tem **altura limite e rola por dentro**, então um dia com muitas vendas não estica a página. Filtra por forma de pagamento e busca por observação ou valor. O master **corrige** ou **apaga** a venda ali mesmo, e o dashboard e os relatórios já mostram o valor corrigido. Vendas com mais de 30 dias saem do histórico, mas **continuam guardadas** e aparecem nos relatórios mensais. |
 | **Usuários** (só master) | Cria contas (nome, e-mail, senha e nível), redefine senhas e exclui contas. |
 | **Personalização** (só master) | Troca a **logo** (aparece no topo do painel, na tela do balcão e no login) e as **três cores principais**: fundo, textos/barra do topo e destaque. As mudanças aparecem na hora como pré-visualização e valem para todos depois de salvar. Não deixa salvar texto ilegível sobre o fundo. Botão para voltar ao padrão. |
 | **Primeiro acesso** | Enquanto não existe nenhuma conta, a tela de login pede os dados para criar a **conta master**. Depois disso, novas contas só são criadas pelo master. |
@@ -85,11 +85,17 @@ Automatizar o caderno de vendas: lançar cada venda em poucos toques, ter o tota
 
 ### Visual
 
+- **Identidade visual:** fonte Inter (embutida no sistema, funciona sem internet), cartões com cantos arredondados e sombras suaves, indicadores com ícones e o principal em degradê laranja.
+  - **Balcão:** cabeçalho escuro com a data e quantas vendas o aparelho já registrou; o valor aparece num **visor** grande; formas de pagamento com ícone e selo de escolhido; observação recolhida em "+ Adicionar observação"; o botão mostra o valor ("Registrar R$ 49,90") e, no celular, fica preso embaixo da tela. A confirmação mostra o valor grande e um recibo (recebido, troco e observação).
+  - **Login:** tela de apresentação com a marca (no computador, dividida em duas metades).
+  - **Painel:** saudação ("Olá, Maria") com a data; no celular, botão flutuante **+** para registrar venda.
 - **Feito primeiro para o celular**, que é onde o sistema é mais usado:
-  - No painel, até 760 px de largura, as abas do topo viram uma **barra fixa embaixo** (Início, Dia, Mês, Histórico e **Mais**, que abre Registrar venda, Usuários, Personalização e Sair), como num aplicativo.
+  - O painel tem um **menu lateral** com ícones (Dashboard; Relatórios: diário, mensal e histórico; Administração: usuários e personalização), o botão **Registrar venda** e, no rodapé, quem está logado e o botão de sair.
+    - No computador (a partir de 900 px) o menu fica fixo à esquerda.
+    - No celular e no tablet ele fica escondido e abre pelo botão ☰ do topo, deslizando da esquerda; fecha ao escolher uma opção, tocar fora, no × ou com Esc.
   - Listas de vendas viram cartões (hora e valor; forma; observação; botões Corrigir/Apagar grandes para o dedo). No relatório mensal, a tabela de cada dia mostra só dia, vendas e total.
   - No histórico, cada dia é recolhível (o mais recente já vem aberto) e os filtros deslizam para o lado.
-  - Janelas (corrigir venda, "Mais") sobem de baixo; respeita o entalhe e a barra de gestos do iPhone; campos com letra de 16 px (o iPhone não dá zoom ao tocar).
+  - Janelas (ex: corrigir venda) sobem de baixo; respeita o entalhe e a barra de gestos do iPhone; campos com letra de 16 px (o iPhone não dá zoom ao tocar).
   - Campo de valor "maquininha": os números entram sempre no fim, mesmo tocando no meio do campo.
   - Conferido em 360 px e 390 px de largura (sem rolagem para o lado) e no computador.
 - Cores principais: **branco, preto e laranja** (fundo branco, textos e barra do topo pretos, botões e destaques laranja). O master pode trocar as três cores e a logo na aba Personalização; os outros tons (bordas, textos secundários, fundos suaves) são calculados a partir delas.
@@ -178,7 +184,7 @@ Pilares da orientação a objetos aplicados:
 | `GET /vendas?data=AAAA-MM-DD` | Master e gerente | Vendas de um dia |
 | `GET /vendas/historico` | Master e gerente | Vendas dos últimos 30 dias, mais recentes primeiro |
 | `PUT /vendas/:id` · `DELETE /vendas/:id` | Master | Corrige ou apaga uma venda |
-| `GET /relatorios/dashboard` | Master e gerente | Hoje + mês atual |
+| `GET /relatorios/dashboard` | Master e gerente | Mês atual |
 | `GET /relatorios/diario?data=AAAA-MM-DD` | Master e gerente | Relatório de um dia |
 | `GET /relatorios/mensal?mes=AAAA-MM` | Master e gerente | Relatório de um mês |
 | `POST /login` · `GET /sessao` | Todos com conta | Entrar e conferir o login |

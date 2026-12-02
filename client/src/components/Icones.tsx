@@ -187,3 +187,56 @@ export function IconeAdicionar({ tamanho }: PropsIcone) {
     </Svg>
   );
 }
+
+export function IconeMenu({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </Svg>
+  );
+}
+
+export function IconeFechar({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </Svg>
+  );
+}
+
+/* ---------- Indicadores ---------- */
+
+export function IconeCifrao({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <path d="M12 3.5v17" />
+      <path d="M16.5 7.5c-.6-1.5-2.3-2.4-4.5-2.4-2.6 0-4.3 1.3-4.3 3.2 0 4.4 9.1 2.4 9.1 7.2 0 2-1.9 3.4-4.8 3.4-2.3 0-4.1-1-4.8-2.6" />
+    </Svg>
+  );
+}
+
+export function IconeTendencia({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <path d="M3.5 16.5 9 11l4 4 7.5-7.5" />
+      <path d="M15 7.5h5.5V13" />
+    </Svg>
+  );
+}
+
+export function IconeRecibo({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2Z" />
+      <path d="M9 8.5h6M9 12h6" />
+    </Svg>
+  );
+}
+
+export function IconeEstrela({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <path d="m12 3.8 2.5 5.1 5.6.8-4 4 1 5.6-5.1-2.7-5 2.7.9-5.6-4-4 5.6-.8Z" />
+    </Svg>
+  );
+}

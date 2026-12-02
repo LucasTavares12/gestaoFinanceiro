@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Aviso } from "../../components/Aviso";
 import { CartaoIndicador } from "../../components/CartaoIndicador";
-import { IconeSeta } from "../../components/Icones";
+import { IconeCifrao, IconeRecibo, IconeSeta, IconeTendencia } from "../../components/Icones";
 import { ModalCorrigirVenda } from "../../components/ModalCorrigirVenda";
 import { ContaDoCaixa } from "../../components/ContaDoCaixa";
 import { TabelaDeVendas } from "../../components/TabelaDeVendas";
@@ -94,9 +94,9 @@ export function RelatorioDiarioPage() {
       ) : (
         <div className={carregando ? "pilha carregando" : "pilha"}>
           <div className="grade-indicadores grade-tres">
-            <CartaoIndicador destaque titulo="Total do dia" valor={new Dinheiro(dados.resumo.total).formatar()} />
-            <CartaoIndicador titulo="Vendas" valor={dados.resumo.quantidade.toLocaleString("pt-BR")} />
-            <CartaoIndicador titulo="Ticket médio" valor={new Dinheiro(dados.resumo.ticketMedio).formatar()} />
+            <CartaoIndicador icone={<IconeCifrao />} destaque titulo="Total do dia" valor={new Dinheiro(dados.resumo.total).formatar()} />
+            <CartaoIndicador icone={<IconeRecibo />} titulo="Vendas" valor={dados.resumo.quantidade.toLocaleString("pt-BR")} />
+            <CartaoIndicador icone={<IconeTendencia />} titulo="Ticket médio" valor={new Dinheiro(dados.resumo.ticketMedio).formatar()} />
           </div>
 
           <div className="grade-duas grade-fechamento">

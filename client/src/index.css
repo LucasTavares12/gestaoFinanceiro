@@ -11,7 +11,7 @@
   --cor-sobre-destaque: #111111; /* calculada pelo contraste (Paleta.corSobreDestaque) */
 
   --superficie: var(--cor-fundo);
-  --fundo: color-mix(in srgb, var(--cor-texto) 4%, var(--cor-fundo));
+  --fundo: color-mix(in srgb, var(--cor-texto) 3.5%, var(--cor-fundo));
   --superficie-2: color-mix(in srgb, var(--cor-texto) 4%, var(--cor-fundo));
   --texto: var(--cor-texto);
   --texto-2: color-mix(in srgb, var(--cor-texto) 62%, var(--cor-fundo));
@@ -42,9 +42,12 @@
   --erro: color-mix(in srgb, #dc2626 78%, var(--cor-texto));
   --erro-fundo: color-mix(in srgb, #dc2626 10%, var(--cor-fundo));
 
-  --raio: 12px;
-  --sombra: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --raio: 16px;
+  --raio-pequeno: 12px;
+  --sombra: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 14px -4px rgba(16, 24, 40, 0.08);
+  --sombra-alta: 0 12px 32px -12px rgba(16, 24, 40, 0.28);
+  /* Inter vem embutida (pacote @fontsource-variable/inter): funciona sem internet. */
+  --sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   font: 16px/1.5 var(--sans);
   color: var(--texto);
@@ -71,7 +74,14 @@ h3 {
 }
 
 h1 {
-  font-size: 1.6rem;
+  font-size: 1.65rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+h2,
+h3 {
+  letter-spacing: -0.01em;
 }
 
 p {

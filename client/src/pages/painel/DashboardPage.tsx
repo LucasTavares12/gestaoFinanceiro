@@ -1,8 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Aviso } from "../../components/Aviso";
 import { CartaoIndicador } from "../../components/CartaoIndicador";
+import { IconeCifrao, IconeEstrela, IconeRecibo, IconeTendencia } from "../../components/Icones";
 import { GraficoVendasPorDia } from "../../components/GraficoVendasPorDia";
-import { ItemDeVenda } from "../../components/ItemDeVenda";
 import { ContaDoCaixa } from "../../components/ContaDoCaixa";
 import { TotaisPorFormaDePagamento } from "../../components/TotaisPorFormaDePagamento";
 import { VariacaoTexto } from "../../components/VariacaoTexto";
@@ -11,15 +11,16 @@ import { DataDaVenda } from "../../models/DataDaVenda";
 import { Dinheiro } from "../../models/Dinheiro";
 import { MesReferencia } from "../../models/MesReferencia";
 import { RelatorioService } from "../../services/RelatorioService";
+import { SessaoUsuario } from "../../services/SessaoUsuario";
 
 const relatorios = new RelatorioService();
 const buscarDashboard = () => relatorios.dashboard();
 
-function quantidade(n: number): string {
-  return n === 1 ? "1 venda" : `${n} vendas`;
-}
-
-/** Visão geral: hoje e o mês atual, com gráfico por dia e totais por forma de pagamento. */
+/**
+ * Visão geral do mês atual: total vendido (com a comparação ao mês anterior),
+ * número de vendas, ticket médio, melhor dia, gráfico por dia, totais por forma
+ * de pagamento e recebido menos troco. O dia a dia fica no relatório diário.
+ */
 export function DashboardPage() {
   const navegar = useNavigate();
   const { dados, erro, carregando, recarregar } = useRequisicao(buscarDashboard);
@@ -28,17 +29,17 @@ export function DashboardPage() {
     return erro ? <Aviso tipo="erro">{erro}</Aviso> : <p className="texto-secundario">Carregando...</p>;
   }
 
-  const { hoje, mes } = dados;
+  const { mes } = dados;
   const mesAtual = new MesReferencia(mes.mes);
   const mesAnterior = new MesReferencia(mes.mesAnterior.mes);
-  const ultimas = [...hoje.vendas].reverse().slice(0, 6);
 
   return (
     <div className="pilha">
       <div className="cabecalho-pagina">
         <div>
-          <h1>Dashboard</h1>
-          <p className="texto-secundario">Hoje, {new DataDaVenda(hoje.data).formatarLongo()}</p>
+          <p className="sobretitulo">{mesAtual.formatar()}</p>
+          <h1>Olá, {SessaoUsuario.getNome().split(" ")[0] || "bem-vindo"}</h1>
+          <p className="texto-secundario">Resumo das vendas do mês.</p>
         </div>
         <button type="button" className="botao-secundario botao-compacto" onClick={recarregar} disabled={carregando}>
           {carregando ? "Atualizando..." : "Atualizar"}
@@ -49,23 +50,25 @@ export function DashboardPage() {
 
       <div className="grade-indicadores">
         <CartaoIndicador
+          icone={<IconeCifrao />}
           destaque
-          titulo="Vendido hoje"
-          valor={new Dinheiro(hoje.resumo.total).formatar()}
-          detalhe={quantidade(hoje.resumo.quantidade)}
-        />
-        <CartaoIndicador
-          titulo={`Vendido em ${mesAtual.nomeDoMes()}`}
+          titulo="Vendido no mês"
           valor={new Dinheiro(mes.resumo.total).formatar()}
           detalhe={<VariacaoTexto percentual={mes.variacaoPercentual} comparadoA={mesAnterior.nomeDoMes()} />}
         />
         <CartaoIndicador
+          icone={<IconeRecibo />}
           titulo="Vendas no mês"
           valor={mes.resumo.quantidade.toLocaleString("pt-BR")}
-          detalhe={`Ticket médio ${new Dinheiro(mes.resumo.ticketMedio).formatar()}`}
         />
         <CartaoIndicador
-          titulo="Melhor dia do mês"
+          icone={<IconeTendencia />}
+          titulo="Ticket médio"
+          valor={new Dinheiro(mes.resumo.ticketMedio).formatar()}
+        />
+        <CartaoIndicador
+          icone={<IconeEstrela />}
+          titulo="Melhor dia"
           valor={mes.melhorDia ? new Dinheiro(mes.melhorDia.total).formatar() : "—"}
           detalhe={mes.melhorDia ? new DataDaVenda(mes.melhorDia.data).formatarLongo() : "Nenhuma venda ainda"}
         />
@@ -73,7 +76,7 @@ export function DashboardPage() {
 
       <section className="cartao">
         <div className="cabecalho-secao">
-          <h2 className="titulo-secao">Vendas por dia · {mesAtual.formatar()}</h2>
+          <h2 className="titulo-secao">Vendas por dia do Mês</h2>
           <Link to={`/painel/mensal?mes=${mes.mes}`} className="botao-texto">
             Ver relatório do mês
           </Link>
@@ -84,40 +87,14 @@ export function DashboardPage() {
 
       <div className="grade-duas">
         <section className="cartao">
-          <h2 className="titulo-secao">Hoje por forma de pagamento</h2>
-          <TotaisPorFormaDePagamento resumo={hoje.resumo} />
-        </section>
-        <section className="cartao">
-          <h2 className="titulo-secao">{mesAtual.formatar()} por forma de pagamento</h2>
+          <h2 className="titulo-secao">Por forma de pagamento do Mês</h2>
           <TotaisPorFormaDePagamento resumo={mes.resumo} />
         </section>
         <section className="cartao">
-          <h2 className="titulo-secao">Hoje: recebido menos troco</h2>
-          <ContaDoCaixa resumo={hoje.resumo} />
-        </section>
-        <section className="cartao">
-          <h2 className="titulo-secao">{mesAtual.formatar()}: recebido menos troco</h2>
+          <h2 className="titulo-secao">Recebido menos troco do Mês</h2>
           <ContaDoCaixa resumo={mes.resumo} />
         </section>
       </div>
-
-      <section className="cartao">
-        <div className="cabecalho-secao">
-          <h2 className="titulo-secao">Últimas vendas de hoje</h2>
-          <Link to="/painel/diario" className="botao-texto">
-            Ver todas
-          </Link>
-        </div>
-        {ultimas.length === 0 ? (
-          <p className="vazio">Nenhuma venda lançada hoje ainda.</p>
-        ) : (
-          <ul className="lista-simples">
-            {ultimas.map((venda) => (
-              <ItemDeVenda key={venda.id} venda={venda} />
-            ))}
-          </ul>
-        )}
-      </section>
     </div>
   );
 }

@@ -22,10 +22,9 @@ export class RelatorioService {
     return new RelatorioMensal(mes, vendasDoMes, vendasDoAnterior);
   }
 
-  /** Tudo o que a tela inicial do painel mostra: o dia de hoje e o mês atual. */
+  /** Tudo o que a tela inicial do painel mostra: o mês atual (o dia fica no relatório diário). */
   public async dashboard() {
-    const hoje = DataDaVenda.hoje();
-    const [diario, mensal] = await Promise.all([this.diario(hoje), this.mensal(hoje.getMes())]);
-    return { hoje: diario.toJSON(), mes: mensal.toJSON() };
+    const mensal = await this.mensal(DataDaVenda.hoje().getMes());
+    return { mes: mensal.toJSON() };
   }
 }

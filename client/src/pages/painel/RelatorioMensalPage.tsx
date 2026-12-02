@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Aviso } from "../../components/Aviso";
 import { CartaoIndicador } from "../../components/CartaoIndicador";
 import { GraficoVendasPorDia } from "../../components/GraficoVendasPorDia";
-import { IconeSeta } from "../../components/Icones";
+import { IconeCifrao, IconeEstrela, IconeRecibo, IconeSeta, IconeTendencia } from "../../components/Icones";
 import { ContaDoCaixa } from "../../components/ContaDoCaixa";
 import { TotaisPorFormaDePagamento } from "../../components/TotaisPorFormaDePagamento";
 import { VariacaoTexto } from "../../components/VariacaoTexto";
@@ -77,6 +77,7 @@ export function RelatorioMensalPage() {
         <div className={carregando ? "pilha carregando" : "pilha"}>
           <div className="grade-indicadores">
             <CartaoIndicador
+              icone={<IconeCifrao />}
               destaque
               titulo="Total do mês"
               valor={new Dinheiro(dados.resumo.total).formatar()}
@@ -87,9 +88,10 @@ export function RelatorioMensalPage() {
                 />
               }
             />
-            <CartaoIndicador titulo="Vendas" valor={dados.resumo.quantidade.toLocaleString("pt-BR")} />
-            <CartaoIndicador titulo="Ticket médio" valor={new Dinheiro(dados.resumo.ticketMedio).formatar()} />
+            <CartaoIndicador icone={<IconeRecibo />} titulo="Vendas" valor={dados.resumo.quantidade.toLocaleString("pt-BR")} />
+            <CartaoIndicador icone={<IconeTendencia />} titulo="Ticket médio" valor={new Dinheiro(dados.resumo.ticketMedio).formatar()} />
             <CartaoIndicador
+              icone={<IconeEstrela />}
               titulo="Melhor dia"
               valor={dados.melhorDia ? new Dinheiro(dados.melhorDia.total).formatar() : "—"}
               detalhe={dados.melhorDia ? new DataDaVenda(dados.melhorDia.data).formatarLongo() : "Nenhuma venda no mês"}

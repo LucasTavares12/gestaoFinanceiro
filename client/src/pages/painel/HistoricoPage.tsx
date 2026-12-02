@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Aviso } from "../../components/Aviso";
 import { CartaoIndicador } from "../../components/CartaoIndicador";
-import { IconeFormaDePagamento } from "../../components/Icones";
+import { IconeCalendario, IconeCifrao, IconeFormaDePagamento, IconeRecibo } from "../../components/Icones";
 import { ModalCorrigirVenda } from "../../components/ModalCorrigirVenda";
 import { TabelaDeVendas } from "../../components/TabelaDeVendas";
 import { useRequisicao } from "../../hooks/useRequisicao";
@@ -86,12 +86,16 @@ export function HistoricoPage() {
           <h1>Histórico de vendas</h1>
           <p className="texto-secundario">
             {dados
-              ? `Últimos ${dados.dias} dias: de ${new DataDaVenda(dados.inicio).formatarCurto()} a ${new DataDaVenda(dados.fim).formatarCurto()}.`
-              : "Últimos 30 dias."}{" "}
-            {podeAlterar ? "Corrija aqui uma venda lançada errada: dashboard e relatórios se atualizam junto." : ""}
+              ? `Últimos ${dados.dias} dias · ${new DataDaVenda(dados.inicio).formatarCurto()} a ${new DataDaVenda(dados.fim).formatarCurto()}`
+              : "Últimos 30 dias"}
           </p>
+          {podeAlterar && (
+            <p className="texto-secundario texto-pequeno so-desktop">
+              Corrija aqui uma venda lançada errada: dashboard e relatórios se atualizam junto.
+            </p>
+          )}
         </div>
-        <button type="button" className="botao-secundario" onClick={recarregar} disabled={carregando}>
+        <button type="button" className="botao-secundario botao-compacto" onClick={recarregar} disabled={carregando}>
           {carregando ? "Atualizando..." : "Atualizar"}
         </button>
       </div>
@@ -105,12 +109,13 @@ export function HistoricoPage() {
         <div className={carregando ? "pilha carregando" : "pilha"}>
           <div className="grade-indicadores grade-tres">
             <CartaoIndicador
+              icone={<IconeCifrao />}
               destaque
               titulo={filtrando ? "Total (filtrado)" : `Total em ${dados.dias} dias`}
               valor={new Dinheiro(filtrando ? somar(filtradas) : dados.resumo.total).formatar()}
             />
-            <CartaoIndicador titulo="Vendas" valor={filtradas.length.toLocaleString("pt-BR")} />
-            <CartaoIndicador titulo="Dias com venda" valor={grupos.length.toLocaleString("pt-BR")} />
+            <CartaoIndicador icone={<IconeRecibo />} titulo="Vendas" valor={filtradas.length.toLocaleString("pt-BR")} />
+            <CartaoIndicador icone={<IconeCalendario />} titulo="Dias com venda" valor={grupos.length.toLocaleString("pt-BR")} />
           </div>
 
           <section className="cartao filtros-historico">
@@ -175,12 +180,20 @@ export function HistoricoPage() {
                     </span>
                     <strong className="dia-historico-total">{new Dinheiro(somar(grupo.vendas)).formatar()}</strong>
                   </summary>
-                  <TabelaDeVendas
-                    vendas={grupo.vendas}
-                    podeAlterar={podeAlterar}
-                    onEditar={setCorrigindo}
-                    onApagar={apagar}
-                  />
+                  {/* Área com altura limite: dia com muitas vendas rola por dentro, sem esticar a página. */}
+                  <div
+                    className="dia-historico-rolagem"
+                    tabIndex={0}
+                    role="region"
+                    aria-label={`Vendas de ${data.formatarLongo()}`}
+                  >
+                    <TabelaDeVendas
+                      vendas={grupo.vendas}
+                      podeAlterar={podeAlterar}
+                      onEditar={setCorrigindo}
+                      onApagar={apagar}
+                    />
+                  </div>
                   <Link to={`/painel/diario?data=${grupo.data}`} className="botao-texto link-relatorio-dia">
                     Ver relatório deste dia
                   </Link>

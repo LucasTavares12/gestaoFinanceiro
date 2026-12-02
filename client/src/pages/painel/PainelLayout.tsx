@@ -1,157 +1,154 @@
-import { useState } from "react";
-import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, Navigate, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   IconeAdicionar,
   IconeCalendario,
+  IconeFechar,
   IconeGrafico,
   IconeHistorico,
   IconeInicio,
-  IconeMais,
+  IconeMenu,
   IconePincel,
   IconeSair,
   IconeUsuarios,
 } from "../../components/Icones";
 import { Marca } from "../../components/Marca";
-import { Modal } from "../../components/Modal";
 import { AutenticacaoService } from "../../services/AutenticacaoService";
 import { SessaoUsuario } from "../../services/SessaoUsuario";
 
 const autenticacao = new AutenticacaoService();
 
+/** Iniciais para o "avatar" do rodapé do menu (ex: "Maria Souza" → "MS"). */
+function iniciais(nome: string): string {
+  const partes = nome.trim().split(/\s+/).filter(Boolean);
+  const letras = partes.length > 1 ? partes[0][0] + partes[partes.length - 1][0] : (partes[0] ?? "?").slice(0, 2);
+  return letras.toUpperCase();
+}
+
 /**
- * Moldura do painel (área com login).
- *  - No computador: menu em abas no topo.
- *  - No celular: barra fixa embaixo, como num aplicativo (Início, Dia, Mês,
- *    Histórico e "Mais", que abre o resto: usuários, personalização, registrar venda e sair).
+ * Moldura do painel (área com login), com o menu numa barra lateral.
+ *  - Computador (a partir de 900 px): o menu fica fixo à esquerda, sempre visível.
+ *  - Celular e tablet: o menu fica escondido e abre pelo botão ☰ do topo, deslizando
+ *    da esquerda por cima da tela. Fecha ao escolher uma opção, tocar fora, no × ou com Esc.
  */
 export function PainelLayout() {
   const navegar = useNavigate();
-  const { pathname } = useLocation();
-  const [maisAberto, setMaisAberto] = useState(false);
+  const [menuAberto, setMenuAberto] = useState(false);
+
+  // Com o menu aberto no celular: Esc fecha e a página de trás não rola.
+  useEffect(() => {
+    if (!menuAberto) {
+      return;
+    }
+    const aoTeclar = (evento: KeyboardEvent) => evento.key === "Escape" && setMenuAberto(false);
+    window.addEventListener("keydown", aoTeclar);
+    document.body.classList.add("sem-rolagem");
+    return () => {
+      window.removeEventListener("keydown", aoTeclar);
+      document.body.classList.remove("sem-rolagem");
+    };
+  }, [menuAberto]);
 
   if (!SessaoUsuario.estaAtiva()) {
     return <Navigate to="/entrar" replace />;
   }
 
   const ehMaster = SessaoUsuario.ehMaster();
+  const nome = SessaoUsuario.getNome();
   const perfil = ehMaster ? "Master" : "Gerente";
+  const fechar = () => setMenuAberto(false);
 
   function sair() {
     autenticacao.sair();
     navegar("/entrar", { replace: true });
   }
 
-  const classe = ({ isActive }: { isActive: boolean }) => (isActive ? "menu-item ativo" : "menu-item");
-  const classeInferior = ({ isActive }: { isActive: boolean }) => (isActive ? "aba-inferior ativa" : "aba-inferior");
-  const maisEstaAtivo = pathname.startsWith("/painel/usuarios") || pathname.startsWith("/painel/personalizacao");
+  const classe = ({ isActive }: { isActive: boolean }) => (isActive ? "lateral-item ativo" : "lateral-item");
 
   return (
     <div className="pagina-painel">
-      <header className="topo-painel">
-        <div className="topo-painel-linha">
+      <aside id="menu-lateral" className={menuAberto ? "lateral aberta" : "lateral"} aria-label="Menu do painel">
+        <div className="lateral-topo">
           <Marca />
-          <div className="usuario-logado">
-            <span className="usuario-nome">{SessaoUsuario.getNome()}</span>
-            <span className="etiqueta">{perfil}</span>
-            <button type="button" className="botao-texto so-desktop" onClick={sair}>
-              Sair
-            </button>
-          </div>
+          <button type="button" className="lateral-fechar" onClick={fechar} aria-label="Fechar menu">
+            <IconeFechar tamanho={22} />
+          </button>
         </div>
-        <nav className="menu so-desktop" aria-label="Menu do painel">
+
+        <nav className="lateral-nav" onClick={fechar}>
           <NavLink to="/painel" end className={classe}>
-            Dashboard
+            <IconeInicio /> Dashboard
           </NavLink>
+
+          <span className="lateral-grupo">Relatórios</span>
           <NavLink to="/painel/diario" className={classe}>
-            Relatório diário
+            <IconeCalendario /> Relatório diário
           </NavLink>
           <NavLink to="/painel/mensal" className={classe}>
-            Relatório mensal
+            <IconeGrafico /> Relatório mensal
           </NavLink>
           <NavLink to="/painel/historico" className={classe}>
-            Histórico
+            <IconeHistorico /> Histórico
           </NavLink>
+
           {ehMaster && (
             <>
+              <span className="lateral-grupo">Administração</span>
               <NavLink to="/painel/usuarios" className={classe}>
-                Usuários
+                <IconeUsuarios /> Usuários
               </NavLink>
               <NavLink to="/painel/personalizacao" className={classe}>
-                Personalização
+                <IconePincel /> Personalização
               </NavLink>
             </>
           )}
-          <NavLink to="/" className="menu-item menu-item-acao">
-            + Registrar venda
-          </NavLink>
         </nav>
-      </header>
 
-      <main className="conteudo-painel">
-        <Outlet />
-      </main>
+        <Link to="/" className="botao-primario lateral-registrar">
+          <IconeAdicionar /> Registrar venda
+        </Link>
 
-      <nav className="barra-inferior so-celular" aria-label="Menu do painel">
-        <NavLink to="/painel" end className={classeInferior}>
-          <IconeInicio tamanho={22} />
-          <span>Início</span>
-        </NavLink>
-        <NavLink to="/painel/diario" className={classeInferior}>
-          <IconeCalendario tamanho={22} />
-          <span>Dia</span>
-        </NavLink>
-        <NavLink to="/painel/mensal" className={classeInferior}>
-          <IconeGrafico tamanho={22} />
-          <span>Mês</span>
-        </NavLink>
-        <NavLink to="/painel/historico" className={classeInferior}>
-          <IconeHistorico tamanho={22} />
-          <span>Histórico</span>
-        </NavLink>
-        <button
-          type="button"
-          className={maisEstaAtivo ? "aba-inferior ativa" : "aba-inferior"}
-          onClick={() => setMaisAberto(true)}
-          aria-haspopup="dialog"
-        >
-          <IconeMais tamanho={22} />
-          <span>Mais</span>
-        </button>
-      </nav>
+        <div className="lateral-rodape">
+          <span className="avatar" aria-hidden="true">
+            {iniciais(nome)}
+          </span>
+          <span className="lateral-usuario">
+            <strong>{nome}</strong>
+            <span>{perfil}</span>
+          </span>
+          <button type="button" className="lateral-sair" onClick={sair} aria-label="Sair da conta" title="Sair da conta">
+            <IconeSair />
+          </button>
+        </div>
+      </aside>
 
-      {maisAberto && (
-        <Modal titulo="Mais opções" onFechar={() => setMaisAberto(false)}>
-          <p className="texto-secundario texto-pequeno">
-            {SessaoUsuario.getNome()} · {perfil}
-          </p>
-          <ul className="lista-mais" onClick={() => setMaisAberto(false)}>
-            <li>
-              <Link to="/">
-                <IconeAdicionar /> Registrar venda
-              </Link>
-            </li>
-            {ehMaster && (
-              <>
-                <li>
-                  <Link to="/painel/usuarios">
-                    <IconeUsuarios /> Usuários
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/painel/personalizacao">
-                    <IconePincel /> Personalização
-                  </Link>
-                </li>
-              </>
-            )}
-            <li>
-              <button type="button" className="perigo" onClick={sair}>
-                <IconeSair /> Sair da conta
-              </button>
-            </li>
-          </ul>
-        </Modal>
-      )}
+      {menuAberto && <div className="lateral-fundo" onClick={fechar} aria-hidden="true" />}
+
+      <div className="painel-corpo">
+        <header className="topo-painel-movel">
+          <button
+            type="button"
+            className="botao-menu"
+            onClick={() => setMenuAberto(true)}
+            aria-label="Abrir menu"
+            aria-expanded={menuAberto}
+            aria-controls="menu-lateral"
+          >
+            <IconeMenu tamanho={24} />
+          </button>
+          <Marca />
+          <span className="etiqueta">{perfil}</span>
+        </header>
+
+        <main className="conteudo-painel">
+          <Outlet />
+        </main>
+
+        {/* Celular: atalho sempre à mão para registrar uma venda. */}
+        <Link to="/" className="botao-flutuante" aria-label="Registrar venda" title="Registrar venda">
+          <IconeAdicionar tamanho={26} />
+        </Link>
+      </div>
     </div>
   );
 }

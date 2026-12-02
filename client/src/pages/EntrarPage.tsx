@@ -52,8 +52,16 @@ export function EntrarPage() {
 
   return (
     <div className="pagina-entrar">
+      {/* Lado da marca: no computador ocupa a metade esquerda; no celular vira o topo escuro. */}
+      <aside className="entrar-marca">
+        <Marca />
+        <div className="entrar-chamada">
+          <h2>O caderno de vendas da loja, agora no celular.</h2>
+          <p>Cada venda registrada no balcão já entra no fechamento do dia, nos relatórios e no dashboard.</p>
+        </div>
+      </aside>
+
       <main className="cartao cartao-entrar">
-        <Marca centralizada />
 
         {primeiroAcesso.carregando && !primeiroAcesso.erro ? (
           <p className="texto-secundario">Carregando...</p>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { Aviso } from "../../components/Aviso";
+import { Marca } from "../../components/Marca";
 import { ArquivoDeLogo } from "../../models/ArquivoDeLogo";
 import { Paleta } from "../../models/Paleta";
 import { PersonalizacaoService } from "../../services/PersonalizacaoService";
@@ -14,7 +15,7 @@ type CampoDeCorDaPaleta = "corFundo" | "corTexto" | "corDestaque";
 
 const CORES: { campo: CampoDeCorDaPaleta; nome: string; descricao: string }[] = [
   { campo: "corFundo", nome: "Cor de fundo", descricao: "Fundo das telas e dos cartões." },
-  { campo: "corTexto", nome: "Cor dos textos e da barra do topo", descricao: "Textos e a faixa superior das telas." },
+  { campo: "corTexto", nome: "Cor dos textos e do menu", descricao: "Textos, menu lateral e faixa superior das telas." },
   { campo: "corDestaque", nome: "Cor de destaque", descricao: "Botões, item selecionado, gráficos e links." },
 ];
 
@@ -105,14 +106,23 @@ export function PersonalizacaoPage() {
         <section className="cartao">
           <h2 className="titulo-secao">Logo</h2>
           <div className="logo-atual">
-            <div className="logo-moldura">
-              {rascunho.logo ? (
-                <img src={rascunho.logo} alt="Logo escolhida" />
-              ) : (
-                <span className="marca-icone marca-icone-grande" aria-hidden="true">
-                  R$
-                </span>
-              )}
+            <div className="logo-previas">
+              {/* Fundo quadriculado: mostra a logo inteira e onde ela é transparente. */}
+              <div className="logo-previa">
+                {rascunho.logo ? (
+                  <img src={rascunho.logo} alt="Logo escolhida" />
+                ) : (
+                  <span className="marca-icone marca-icone-grande" aria-hidden="true">
+                    R$
+                  </span>
+                )}
+              </div>
+              <div className="logo-no-menu">
+                <span className="texto-secundario texto-pequeno">No menu e no topo:</span>
+                <div className="logo-no-menu-barra">
+                  <Marca />
+                </div>
+              </div>
             </div>
             <div className="pilha-pequena">
               <p className="texto-secundario texto-pequeno">

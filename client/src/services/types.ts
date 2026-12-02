@@ -92,8 +92,8 @@ export interface HistoricoDTO {
   vendas: VendaDTO[];
 }
 
+/** O dashboard mostra só o mês atual. */
 export interface DashboardDTO {
-  hoje: RelatorioDiarioDTO;
   mes: RelatorioMensalDTO;
 }
 
