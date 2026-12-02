@@ -80,7 +80,7 @@ export function RelatorioDiarioPage() {
               Hoje
             </button>
           )}
-          <button type="button" className="botao-secundario" onClick={() => window.print()}>
+          <button type="button" className="botao-secundario so-desktop" onClick={() => window.print()}>
             Imprimir
           </button>
         </div>

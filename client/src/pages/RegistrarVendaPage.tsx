@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Aviso } from "../components/Aviso";
+import { ItemDeVenda } from "../components/ItemDeVenda";
 import { Marca } from "../components/Marca";
 import { CampoDeValor } from "../components/CampoDeValor";
 import { CampoPagamentoEmDinheiro } from "../components/CampoPagamentoEmDinheiro";
@@ -148,20 +149,7 @@ export function RegistrarVendaPage() {
             <h2 className="titulo-secao">Registradas agora neste aparelho</h2>
             <ul className="lista-simples">
               {lancadasAgora.map((venda) => (
-                <li key={venda.id}>
-                  <span className="com-icone">
-                    <IconeFormaDePagamento forma={venda.formaPagamento} tamanho={18} />
-                    {DataDaVenda.hora(venda.criadoEm)} · {venda.formaPagamentoNome}
-                    {venda.troco && (
-                      <span className="texto-secundario">
-                        {" "}
-                        · recebido {new Dinheiro(venda.valorRecebido).formatar()} − troco{" "}
-                        {new Dinheiro(venda.troco.valor).formatar()} ({venda.troco.formaNome})
-                      </span>
-                    )}
-                  </span>
-                  <strong>{new Dinheiro(venda.valor).formatar()}</strong>
-                </li>
+                <ItemDeVenda key={venda.id} venda={venda} />
               ))}
             </ul>
             <p className="texto-secundario texto-pequeno">

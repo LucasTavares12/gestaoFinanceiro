@@ -85,7 +85,13 @@ Automatizar o caderno de vendas: lançar cada venda em poucos toques, ter o tota
 
 ### Visual
 
-- Telas **responsivas**: a tela do balcão é pensada para o celular; no painel, as tabelas viram cartões e as janelas sobem de baixo.
+- **Feito primeiro para o celular**, que é onde o sistema é mais usado:
+  - No painel, até 760 px de largura, as abas do topo viram uma **barra fixa embaixo** (Início, Dia, Mês, Histórico e **Mais**, que abre Registrar venda, Usuários, Personalização e Sair), como num aplicativo.
+  - Listas de vendas viram cartões (hora e valor; forma; observação; botões Corrigir/Apagar grandes para o dedo). No relatório mensal, a tabela de cada dia mostra só dia, vendas e total.
+  - No histórico, cada dia é recolhível (o mais recente já vem aberto) e os filtros deslizam para o lado.
+  - Janelas (corrigir venda, "Mais") sobem de baixo; respeita o entalhe e a barra de gestos do iPhone; campos com letra de 16 px (o iPhone não dá zoom ao tocar).
+  - Campo de valor "maquininha": os números entram sempre no fim, mesmo tocando no meio do campo.
+  - Conferido em 360 px e 390 px de largura (sem rolagem para o lado) e no computador.
 - Cores principais: **branco, preto e laranja** (fundo branco, textos e barra do topo pretos, botões e destaques laranja). O master pode trocar as três cores e a logo na aba Personalização; os outros tons (bordas, textos secundários, fundos suaves) são calculados a partir delas.
 - Relatórios prontos para impressão.
 

@@ -155,33 +155,36 @@ export function HistoricoPage() {
               </p>
             </section>
           ) : (
-            grupos.map((grupo) => {
+            grupos.map((grupo, indice) => {
               const data = new DataDaVenda(grupo.data);
+              const quantidade = `${grupo.vendas.length} ${grupo.vendas.length === 1 ? "venda" : "vendas"}`;
               return (
-                <section key={grupo.data} className="cartao">
-                  <div className="cabecalho-secao">
-                    <h2 className="titulo-secao primeira-maiuscula">
-                      {data.ehHoje() ? `Hoje, ${data.formatarLongo()}` : data.formatarLongo()}
-                    </h2>
-                    <span className="cabecalho-dia">
-                      <strong>{new Dinheiro(somar(grupo.vendas)).formatar()}</strong>
-                      <span className="texto-secundario texto-pequeno">
-                        {grupo.vendas.length} {grupo.vendas.length === 1 ? "venda" : "vendas"}
-                      </span>
-                      <Link to={`/painel/diario?data=${grupo.data}`} className="botao-texto nao-imprimir">
-                        Relatório do dia
-                      </Link>
+                // Dia recolhível: no celular a lista de 30 dias fica curta. O mais recente
+                // (ou todos, quando há filtro) já vem aberto.
+                <details
+                  key={`${grupo.data}-${filtrando}`}
+                  className="cartao dia-historico"
+                  open={indice === 0 || filtrando}
+                >
+                  <summary>
+                    <span className="dia-historico-titulo">
+                      <strong className="primeira-maiuscula">
+                        {data.ehHoje() ? "Hoje" : data.formatarLongo().replace(/ de \d{4}$/, "")}
+                      </strong>
+                      <span className="texto-secundario texto-pequeno">{quantidade}</span>
                     </span>
-                  </div>
-                  <div className="rolagem-horizontal">
-                    <TabelaDeVendas
-                      vendas={grupo.vendas}
-                      podeAlterar={podeAlterar}
-                      onEditar={setCorrigindo}
-                      onApagar={apagar}
-                    />
-                  </div>
-                </section>
+                    <strong className="dia-historico-total">{new Dinheiro(somar(grupo.vendas)).formatar()}</strong>
+                  </summary>
+                  <TabelaDeVendas
+                    vendas={grupo.vendas}
+                    podeAlterar={podeAlterar}
+                    onEditar={setCorrigindo}
+                    onApagar={apagar}
+                  />
+                  <Link to={`/painel/diario?data=${grupo.data}`} className="botao-texto link-relatorio-dia">
+                    Ver relatório deste dia
+                  </Link>
+                </details>
               );
             })
           )}

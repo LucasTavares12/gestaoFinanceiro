@@ -1,50 +1,47 @@
 import { Dinheiro } from "../models/Dinheiro";
-import type { ResumoDTO } from "../services/types";
+import type { CodigoFormaDoTroco, ResumoDTO } from "../services/types";
 import { IconeFormaDePagamento } from "./Icones";
+
+const TROCOS: { codigo: CodigoFormaDoTroco; nome: string; ondeSaiu: string }[] = [
+  { codigo: "DINHEIRO", nome: "Troco em dinheiro", ondeSaiu: "saiu da gaveta" },
+  { codigo: "PIX", nome: "Troco em Pix", ondeSaiu: "saiu da conta" },
+];
 
 /**
  * O caminho do dinheiro: tudo o que os clientes entregaram, menos as saídas de
  * troco (em dinheiro e em Pix), dá o total vendido (a soma das vendas).
  */
 export function ContaDoCaixa({ resumo }: { resumo: ResumoDTO }) {
-  const trocoEm = (codigo: "DINHEIRO" | "PIX") => resumo.troco.porForma.find((f) => f.codigo === codigo);
-  const emDinheiro = trocoEm("DINHEIRO");
-  const emPix = trocoEm("PIX");
-
   return (
     <ul className="lista-simples conta-do-caixa">
-      <li>
-        <span>Total recebido</span>
-        <strong>{new Dinheiro(resumo.totalRecebido).formatar()}</strong>
+      <li className="item-venda">
+        <span className="item-venda-icone" />
+        <span className="item-venda-texto">Total recebido</span>
+        <strong className="item-venda-valor">{new Dinheiro(resumo.totalRecebido).formatar()}</strong>
       </li>
-      <li>
-        <span className="com-icone">
-          <IconeFormaDePagamento forma="DINHEIRO" tamanho={18} />
-          <span>
-            − Troco em dinheiro{" "}
-            <span className="texto-secundario texto-pequeno">· saiu da gaveta · {quantos(emDinheiro?.quantidade)}</span>
-          </span>
-        </span>
-        <span className="saida">{new Dinheiro(-(emDinheiro?.total ?? 0)).formatar()}</span>
-      </li>
-      <li>
-        <span className="com-icone">
-          <IconeFormaDePagamento forma="PIX" tamanho={18} />
-          <span>
-            − Troco em Pix{" "}
-            <span className="texto-secundario texto-pequeno">· saiu da conta · {quantos(emPix?.quantidade)}</span>
-          </span>
-        </span>
-        <span className="saida">{new Dinheiro(-(emPix?.total ?? 0)).formatar()}</span>
-      </li>
-      <li className="conta-resultado">
-        <strong>= Total vendido</strong>
-        <strong>{new Dinheiro(resumo.total).formatar()}</strong>
+      {TROCOS.map(({ codigo, nome, ondeSaiu }) => {
+        const troco = resumo.troco.porForma.find((f) => f.codigo === codigo);
+        const quantidade = troco?.quantidade ?? 0;
+        return (
+          <li key={codigo} className="item-venda">
+            <span className="item-venda-icone">
+              <IconeFormaDePagamento forma={codigo} tamanho={18} />
+            </span>
+            <span className="item-venda-texto">
+              <span>− {nome}</span>
+              <span className="texto-secundario texto-pequeno">
+                {ondeSaiu} · {quantidade} {quantidade === 1 ? "troco" : "trocos"}
+              </span>
+            </span>
+            <span className="item-venda-valor saida">{new Dinheiro(-(troco?.total ?? 0)).formatar()}</span>
+          </li>
+        );
+      })}
+      <li className="item-venda conta-resultado">
+        <span className="item-venda-icone" />
+        <strong className="item-venda-texto">= Total vendido</strong>
+        <strong className="item-venda-valor">{new Dinheiro(resumo.total).formatar()}</strong>
       </li>
     </ul>
   );
-}
-
-function quantos(quantidade = 0): string {
-  return `${quantidade} ${quantidade === 1 ? "troco" : "trocos"}`;
 }

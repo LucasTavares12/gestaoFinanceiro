@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Aviso } from "../../components/Aviso";
 import { CartaoIndicador } from "../../components/CartaoIndicador";
 import { GraficoVendasPorDia } from "../../components/GraficoVendasPorDia";
-import { IconeFormaDePagamento } from "../../components/Icones";
+import { ItemDeVenda } from "../../components/ItemDeVenda";
 import { ContaDoCaixa } from "../../components/ContaDoCaixa";
 import { TotaisPorFormaDePagamento } from "../../components/TotaisPorFormaDePagamento";
 import { VariacaoTexto } from "../../components/VariacaoTexto";
@@ -40,7 +40,7 @@ export function DashboardPage() {
           <h1>Dashboard</h1>
           <p className="texto-secundario">Hoje, {new DataDaVenda(hoje.data).formatarLongo()}</p>
         </div>
-        <button type="button" className="botao-secundario" onClick={recarregar} disabled={carregando}>
+        <button type="button" className="botao-secundario botao-compacto" onClick={recarregar} disabled={carregando}>
           {carregando ? "Atualizando..." : "Atualizar"}
         </button>
       </div>
@@ -113,21 +113,7 @@ export function DashboardPage() {
         ) : (
           <ul className="lista-simples">
             {ultimas.map((venda) => (
-              <li key={venda.id}>
-                <span className="com-icone">
-                  <IconeFormaDePagamento forma={venda.formaPagamento} tamanho={18} />
-                  {DataDaVenda.hora(venda.criadoEm)} · {venda.formaPagamentoNome}
-                  {venda.troco && (
-                    <span className="texto-secundario">
-                      {" "}
-                      · recebido {new Dinheiro(venda.valorRecebido).formatar()} − troco{" "}
-                      {new Dinheiro(venda.troco.valor).formatar()} ({venda.troco.formaNome})
-                    </span>
-                  )}
-                  {venda.observacao && <span className="texto-secundario"> · {venda.observacao}</span>}
-                </span>
-                <strong>{new Dinheiro(venda.valor).formatar()}</strong>
-              </li>
+              <ItemDeVenda key={venda.id} venda={venda} />
             ))}
           </ul>
         )}

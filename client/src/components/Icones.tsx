@@ -99,3 +99,91 @@ export function IconeAlerta({ tamanho }: PropsIcone) {
     </Svg>
   );
 }
+
+/* ---------- Navegação do painel ---------- */
+
+export function IconeInicio({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <path d="M3.5 10.5 12 4l8.5 6.5" />
+      <path d="M5.5 9v10.5h13V9" />
+      <path d="M10 19.5v-5h4v5" />
+    </Svg>
+  );
+}
+
+export function IconeCalendario({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <rect x="3.5" y="5" width="17" height="15" rx="2" />
+      <path d="M3.5 9.5h17M8 3v4M16 3v4" />
+      <path d="M8 13.5h2M14 13.5h2M8 16.5h2" />
+    </Svg>
+  );
+}
+
+export function IconeGrafico({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <path d="M4 20h16" />
+      <path d="M7 16.5V11M12 16.5V6M17 16.5v-8" />
+    </Svg>
+  );
+}
+
+export function IconeHistorico({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <path d="M4 12a8 8 0 1 0 2.4-5.7" />
+      <path d="M4 4.5V8h3.5" />
+      <path d="M12 8v4.5l3 2" />
+    </Svg>
+  );
+}
+
+export function IconeMais({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <circle cx="5.5" cy="12" r="1.3" />
+      <circle cx="12" cy="12" r="1.3" />
+      <circle cx="18.5" cy="12" r="1.3" />
+    </Svg>
+  );
+}
+
+export function IconeUsuarios({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <circle cx="9" cy="8.5" r="3.2" />
+      <path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" />
+      <path d="M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.3c1.6.6 2.7 2.2 3 4.7" />
+    </Svg>
+  );
+}
+
+export function IconePincel({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <path d="M14.5 4.5 19.5 9.5 11 18H6v-5Z" />
+      <path d="M12.5 6.5l5 5" />
+    </Svg>
+  );
+}
+
+export function IconeSair({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <path d="M14 4.5H6.5a1.5 1.5 0 0 0-1.5 1.5v12a1.5 1.5 0 0 0 1.5 1.5H14" />
+      <path d="M10.5 12H20M16.5 8.5 20 12l-3.5 3.5" />
+    </Svg>
+  );
+}
+
+export function IconeAdicionar({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 8v8M8 12h8" />
+    </Svg>
+  );
+}

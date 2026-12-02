@@ -63,7 +63,7 @@ export function RelatorioMensalPage() {
           >
             <IconeSeta direcao="direita" />
           </button>
-          <button type="button" className="botao-secundario" onClick={() => window.print()}>
+          <button type="button" className="botao-secundario so-desktop" onClick={() => window.print()}>
             Imprimir
           </button>
         </div>
@@ -121,7 +121,7 @@ export function RelatorioMensalPage() {
                     <th>Dia</th>
                     <th className="numero">Vendas</th>
                     {FormaDePagamento.codigos().map((codigo) => (
-                      <th key={codigo} className="numero">
+                      <th key={codigo} className="numero so-desktop-celula">
                         {FormaDePagamento.nomeCurto(codigo)}
                       </th>
                     ))}
@@ -147,7 +147,7 @@ export function RelatorioMensalPage() {
                         {FormaDePagamento.codigos().map((codigo) => {
                           const total = totalDaForma(dia.resumo, codigo);
                           return (
-                            <td key={codigo} className="numero">
+                            <td key={codigo} className="numero so-desktop-celula">
                               {total === 0 ? <span className="texto-secundario">—</span> : new Dinheiro(total).formatar()}
                             </td>
                           );
@@ -164,7 +164,7 @@ export function RelatorioMensalPage() {
                     <th>Total</th>
                     <th className="numero">{dados.resumo.quantidade}</th>
                     {FormaDePagamento.codigos().map((codigo) => (
-                      <th key={codigo} className="numero">
+                      <th key={codigo} className="numero so-desktop-celula">
                         {new Dinheiro(totalDaForma(dados.resumo, codigo)).formatar()}
                       </th>
                     ))}

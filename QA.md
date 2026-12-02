@@ -108,7 +108,9 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 | FE-05 | Dashboard e relatórios com vendas | Totais batem com as vendas lançadas | A testar |
 | FE-06 | Clicar num dia do gráfico / da tabela mensal | Abre o relatório diário daquele dia | A testar |
 | FE-07 | Gerente logado | Não vê o menu Usuários nem os botões Corrigir/Apagar | A testar |
-| FE-08 | Telas no celular (375px) | Sem rolagem horizontal; tabela de vendas vira cartões | Conferido por captura de tela |
+| FE-08 | Todas as telas no celular (360 e 390 px) e no computador (1280 px) | Sem rolagem horizontal; vendas em cartões sem sobreposição; barra inferior no celular | Conferido por captura de tela (navegador headless) |
+| FE-22 | Digitar 4990 com o cursor no meio do campo de valor | Mostra R$ 49,90 (os números entram sempre no fim) | Passou (o defeito D-01 foi corrigido) |
+| FE-23 | Painel no celular: tocar em "Mais" | Abre a folha com Registrar venda, Usuários, Personalização e Sair | Conferido por captura de tela |
 | FE-12 | Balcão: venda de R$ 49,90, escolher Dinheiro, recebido R$ 100,00 | Mostra "Troco a devolver: R$ 50,10" e a escolha Dinheiro / Pix | A testar |
 | FE-13 | Dinheiro sem informar o recebido nem tocar em "Valor certinho" | Botão Registrar desabilitado | A testar |
 | FE-14 | Registrar com troco em Pix | Relatório: total vendido R$ 49,90; recebido R$ 100,00 − troco em Pix R$ 50,10 | A testar |
@@ -128,4 +130,4 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 
 | ID | Descrição | Gravidade | Situação |
 |---|---|---|---|
-| — | Nenhum até o momento | — | — |
+| D-01 | No campo de valor, com o cursor fora do fim (ex: tocando no meio do campo no celular), os números entravam no lugar errado: 4990 virava R$ 49.900,00 | Alta | Corrigido: `ValorDigitado.aposEdicao` põe os números sempre no fim |

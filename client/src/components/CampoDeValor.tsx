@@ -8,6 +8,11 @@ interface Props {
   autoFocus?: boolean;
 }
 
+/** Cursor sempre no fim: os números entram pela direita, como numa maquininha. */
+function cursorNoFim(campo: HTMLInputElement) {
+  requestAnimationFrame(() => campo.setSelectionRange(campo.value.length, campo.value.length));
+}
+
 /** Campo de valor em reais: só números, que entram como centavos (ver ValorDigitado). */
 export function CampoDeValor({ id, valor, onChange, grande = false, autoFocus = false }: Props) {
   return (
@@ -19,12 +24,12 @@ export function CampoDeValor({ id, valor, onChange, grande = false, autoFocus = 
       autoComplete="off"
       autoFocus={autoFocus}
       value={valor.formatar()}
-      onChange={(evento) => onChange(ValorDigitado.doTexto(evento.target.value))}
-      onFocus={(evento) => {
-        // Cursor sempre no fim: os números entram pela direita.
-        const campo = evento.target;
-        requestAnimationFrame(() => campo.setSelectionRange(campo.value.length, campo.value.length));
+      onChange={(evento) => {
+        onChange(valor.aposEdicao(evento.target.value));
+        cursorNoFim(evento.target);
       }}
+      onFocus={(evento) => cursorNoFim(evento.target)}
+      onClick={(evento) => cursorNoFim(evento.currentTarget)}
     />
   );
 }

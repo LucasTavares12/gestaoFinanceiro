@@ -40,7 +40,7 @@ export function TabelaDeVendas({ vendas, podeAlterar, onEditar, onApagar }: Prop
                 {venda.formaPagamentoNome}
               </span>
             </td>
-            <td data-rotulo="Observação" className="texto-secundario">{venda.observacao ?? "—"}</td>
+            <td data-rotulo="Observação" className={venda.observacao ? "texto-secundario" : "texto-secundario sem-observacao"}>{venda.observacao ?? "—"}</td>
             <td data-rotulo="Valor" className="numero">
               <strong>{new Dinheiro(venda.valor).formatar()}</strong>
               {venda.troco && (
