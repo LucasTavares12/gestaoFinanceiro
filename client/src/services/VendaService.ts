@@ -12,6 +12,11 @@ export class VendaService extends ApiClient {
     return this.get<HistoricoDTO>("/vendas/historico");
   }
 
+  /** Desfaz pelo balcão uma venda recém-registrada (precisa do código recebido ao registrar). */
+  public desfazer(id: number, codigo: string): Promise<void> {
+    return this.post<void>(`/vendas/${id}/desfazer`, { codigo });
+  }
+
   public corrigir(id: number, venda: NovaVendaDTO): Promise<VendaDTO> {
     return this.put<VendaDTO>(`/vendas/${id}`, venda);
   }

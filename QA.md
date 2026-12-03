@@ -54,7 +54,7 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 
 ## 5. Casos de teste
 
-### Back-end — testes automatizados (`npm test`, 39 casos)
+### Back-end — testes automatizados (`npm test`, 52 casos)
 
 | ID | Caso | Resultado esperado | Arquivo |
 |---|---|---|---|
@@ -76,6 +76,10 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 | BE-17 | Corrigir venda tirando o troco ou trocando para cartão com troco | Tira o troco / recusa sem mudar nada | `Troco.test.ts` |
 | BE-18 | Resumo com trocos em dinheiro e Pix | Total vendido = soma das vendas = total recebido − trocos | `Troco.test.ts` |
 | BE-19 | Histórico de vendas | 30 dias contando hoje (1/12 → desde 2/11), mais recentes primeiro; `somarDias` atravessa mês e ano | `Historico.test.ts` |
+| BE-20 | `TOKEN_SEGREDO` ausente, de exemplo ou curto | Sem: gera um aleatório e avisa; fraco em produção: o servidor não sobe | `Segredo.test.ts` |
+| BE-21 | Nome e limpeza dos backups | Nome com dia/hora da loja; mantém só os N mais recentes e nunca apaga outros arquivos | `Backup.test.ts` |
+| BE-22 | Desfazer venda pelo balcão | Só com o código certo, dentro de 2 min e uma vez; depois que o master mexe, não desfaz | `Desfazer.test.ts` |
+| BE-23 | Meta do mês | Percentual, quanto falta e quanto por dia (contando hoje); meta batida; recusa zero/negativa/texto | `Meta.test.ts` |
 | BE-14 | Texto ilegível sobre o fundo, destaque igual ao fundo, logo que não é imagem ou grande demais | Recusada (400) | `Personalizacao.test.ts` |
 
 ### Back-end — testes da API (manuais, com `curl`)
@@ -94,6 +98,9 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 | API-10 | `GET /personalizacao` sem login | 200, padrão branco/preto/laranja | Passou |
 | API-12 | Banco antigo, sem as colunas do troco | Colunas `troco_valor`/`troco_forma` criadas sozinhas no primeiro uso | Passou |
 | API-13 | `GET /vendas/historico` sem login | 401 | Passou |
+| API-14 | `POST /vendas/:id/desfazer` com código falso / certo / de novo | 409 / 204 / 409; a venda some do banco | Passou (servidor real) |
+| API-15 | `GET /backup` e `PUT /metas/:mes` sem login | 401 | Passou |
+| API-16 | Backup gerado restaurado num banco separado | As 3 tabelas iguais às originais (linha a linha) | Passou |
 | API-11 | `PUT /personalizacao` sem login (mesmo com logo de 600 KB no corpo) | 401 (e não 413) | Passou |
 
 ### Front-end (manuais, no navegador)
@@ -124,6 +131,10 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 | FE-26 | Dashboard | Só informações do mês atual (nada do dia) | Conferido por captura de tela |
 | FE-27 | Histórico: dia com muitas vendas | A área do dia tem altura limite (380 px no celular, 420 px no computador) e rola por dentro | Conferido (medido no navegador headless) |
 | FE-21 | Gerente no histórico | Vê as vendas, sem os botões Corrigir/Apagar | A testar |
+| FE-28 | Balcão: registrar e tocar em Desfazer | Contagem regressiva; venda desfeita; valor, recebido e observação voltam ao formulário | Passou (navegador headless) |
+| FE-29 | Dashboard: definir/alterar meta (master) | Barra, % e "vender R$ X por dia"; gerente não vê o botão | Passou (master) |
+| FE-30 | Relatórios: exportar Excel e PDF | Arquivos baixados com tabelas, totais e cores do sistema | Passou (conferido o conteúdo) |
+| FE-31 | Usuários: Baixar backup agora | Baixa `gestaofinanceiro-AAAA-MM-DD-HHMM.sql` | Passou |
 | FE-09 | Personalização: trocar cor ou logo | Pré-visualiza na hora; sair sem salvar volta ao que estava | A testar |
 | FE-10 | Personalização salva | Balcão, login e painel mostram a nova logo e as cores (em outro aparelho, ao recarregar) | A testar |
 | FE-11 | Gerente logado | Não vê o menu Personalização | A testar |

@@ -1,6 +1,9 @@
 import { useCallback, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Aviso } from "../../components/Aviso";
+import { BotoesExportar } from "../../components/BotoesExportar";
+import { RelatorioParaExportar } from "../../models/RelatorioParaExportar";
+import { ExportadorDeRelatorio } from "../../services/ExportadorDeRelatorio";
 import { CartaoIndicador } from "../../components/CartaoIndicador";
 import { IconeCifrao, IconeRecibo, IconeSeta, IconeTendencia } from "../../components/Icones";
 import { ModalCorrigirVenda } from "../../components/ModalCorrigirVenda";
@@ -93,6 +96,10 @@ export function RelatorioDiarioPage() {
         !erro && <p className="texto-secundario">Carregando...</p>
       ) : (
         <div className={carregando ? "pilha carregando" : "pilha"}>
+          <BotoesExportar
+            desabilitado={carregando}
+            onExportar={(formato) => ExportadorDeRelatorio.exportar(RelatorioParaExportar.doDia(dados), formato)}
+          />
           <div className="grade-indicadores grade-tres">
             <CartaoIndicador icone={<IconeCifrao />} destaque titulo="Total do dia" valor={new Dinheiro(dados.resumo.total).formatar()} />
             <CartaoIndicador icone={<IconeRecibo />} titulo="Vendas" valor={dados.resumo.quantidade.toLocaleString("pt-BR")} />

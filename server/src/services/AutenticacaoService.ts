@@ -21,12 +21,44 @@ interface ConteudoToken {
  */
 export class AutenticacaoService {
   private static readonly DURACAO_TOKEN_MS = 12 * 60 * 60 * 1000; // 12 horas
+  private static readonly TAMANHO_MINIMO_SEGREDO = 32;
+  /** Valores de exemplo/desenvolvimento: conhecidos por qualquer um que leia o projeto. */
+  private static readonly SEGREDOS_DE_EXEMPLO = ["gere-um-texto-aleatorio-longo", "segredo-de-desenvolvimento"];
 
   private readonly segredo: string;
 
   constructor(private readonly repositorio = new UsuarioRepository()) {
-    // Sem segredo configurado, gera um a cada inicialização (os logins expiram ao reiniciar).
-    this.segredo = process.env.TOKEN_SEGREDO || randomBytes(32).toString("hex");
+    this.segredo = AutenticacaoService.lerSegredo(process.env.TOKEN_SEGREDO);
+  }
+
+  /**
+   * Segredo que assina os tokens de login (TOKEN_SEGREDO no .env).
+   *  - Sem segredo: gera um a cada inicialização (funciona, mas os logins caem a cada reinício).
+   *  - Segredo de exemplo ou curto: qualquer um poderia forjar um login. Em produção
+   *    (NODE_ENV=production) o servidor nem sobe; fora dela, só avisa.
+   */
+  public static lerSegredo(valor: string | undefined): string {
+    const segredo = (valor ?? "").trim();
+    if (!segredo) {
+      console.warn(
+        "[aviso] TOKEN_SEGREDO não configurado: os logins vão expirar sempre que o servidor reiniciar. " +
+          "Gere um com `npm run gerar-segredo` e coloque no .env."
+      );
+      return randomBytes(32).toString("hex");
+    }
+    const fraco =
+      AutenticacaoService.SEGREDOS_DE_EXEMPLO.includes(segredo) ||
+      segredo.length < AutenticacaoService.TAMANHO_MINIMO_SEGREDO;
+    if (fraco) {
+      const mensagem =
+        `TOKEN_SEGREDO fraco (valor de exemplo ou com menos de ${AutenticacaoService.TAMANHO_MINIMO_SEGREDO} caracteres): ` +
+        "qualquer um poderia forjar um login. Gere um com `npm run gerar-segredo`.";
+      if (process.env.NODE_ENV === "production") {
+        throw new Error(mensagem);
+      }
+      console.warn(`[aviso] ${mensagem}`);
+    }
+    return segredo;
   }
 
   /** true enquanto não existe nenhuma conta: a tela de login oferece criar a conta master. */

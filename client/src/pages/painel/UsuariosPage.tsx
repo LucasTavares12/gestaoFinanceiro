@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { Aviso } from "../../components/Aviso";
+import { IconeBaixar } from "../../components/Icones";
 import { Modal } from "../../components/Modal";
+import { BackupService } from "../../services/BackupService";
 import { useRequisicao } from "../../hooks/useRequisicao";
 import { SessaoUsuario } from "../../services/SessaoUsuario";
 import { UsuarioService } from "../../services/UsuarioService";
 import type { CodigoPerfil, UsuarioDTO } from "../../services/types";
 
 const usuarioService = new UsuarioService();
+const backupService = new BackupService();
 const buscarUsuarios = () => usuarioService.listar();
 
 const DESCRICAO_PERFIL: Record<CodigoPerfil, string> = {
@@ -25,6 +28,7 @@ export function UsuariosPage() {
   const [mensagem, setMensagem] = useState<{ tipo: "sucesso" | "erro"; texto: string } | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [trocandoSenha, setTrocandoSenha] = useState<UsuarioDTO | null>(null);
+  const [baixandoBackup, setBaixandoBackup] = useState(false);
 
   if (!SessaoUsuario.ehMaster()) {
     return <Navigate to="/painel" replace />;
@@ -46,6 +50,19 @@ export function UsuariosPage() {
       setMensagem({ tipo: "erro", texto: (e as Error).message });
     } finally {
       setSalvando(false);
+    }
+  }
+
+  async function baixarBackup() {
+    setBaixandoBackup(true);
+    setMensagem(null);
+    try {
+      const nome = await backupService.baixarAgora();
+      setMensagem({ tipo: "sucesso", texto: `Backup baixado (${nome}). Guarde-o fora deste aparelho.` });
+    } catch (e) {
+      setMensagem({ tipo: "erro", texto: (e as Error).message });
+    } finally {
+      setBaixandoBackup(false);
     }
   }
 
@@ -153,6 +170,20 @@ export function UsuariosPage() {
           </form>
         </section>
       </div>
+
+      <section className="cartao cartao-backup">
+        <div>
+          <h2 className="titulo-secao">Backup dos dados</h2>
+          <p className="texto-secundario texto-pequeno">
+            O servidor faz um backup automático todo dia e guarda os 30 mais recentes. Baixe uma cópia de vez em quando e
+            guarde fora daqui (pen drive, e-mail, nuvem): se o computador do servidor quebrar, é ela que salva as vendas.
+          </p>
+        </div>
+        <button type="button" className="botao-secundario" onClick={baixarBackup} disabled={baixandoBackup}>
+          <IconeBaixar tamanho={18} />
+          {baixandoBackup ? "Gerando..." : "Baixar backup agora"}
+        </button>
+      </section>
 
       {trocandoSenha && (
         <ModalRedefinirSenha

@@ -10,6 +10,9 @@ build/
 .env.*
 !.env.example
 
+# Backups do banco (têm todos os dados da loja: nunca vão para o Git)
+server/backups/
+
 # Logs
 *.log
 npm-debug.log*

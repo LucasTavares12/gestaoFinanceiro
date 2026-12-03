@@ -11,8 +11,8 @@ export class VendaController extends Controlador {
 
   public async registrar(req: Request, res: Response): Promise<void> {
     try {
-      const venda = await this.servico.registrar(req.body ?? {});
-      res.status(201).json(venda);
+      const { venda, desfazer } = await this.servico.registrar(req.body ?? {});
+      res.status(201).json({ ...venda.toJSON(), desfazer });
     } catch (erro) {
       this.responderErro(res, erro);
     }
@@ -32,6 +32,17 @@ export class VendaController extends Controlador {
   public async historico(req: Request, res: Response): Promise<void> {
     try {
       res.json(await this.servico.historico());
+    } catch (erro) {
+      this.responderErro(res, erro);
+    }
+  }
+
+  /** POST /vendas/:id/desfazer { codigo } — balcão, sem login, só com o código da venda. */
+  public async desfazer(req: Request, res: Response): Promise<void> {
+    try {
+      const id = this.lerId(req.params.id, "Venda inválida.");
+      await this.servico.desfazer(id, (req.body ?? {}).codigo);
+      res.status(204).end();
     } catch (erro) {
       this.responderErro(res, erro);
     }

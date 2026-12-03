@@ -33,7 +33,19 @@ export abstract class ApiClient {
     return this.requisitar<T>(caminho, { method: "DELETE" });
   }
 
-  private async requisitar<T>(caminho: string, opcoes: RequestInit): Promise<T> {
+  /** GET de um arquivo (ex: backup): devolve o conteúdo e o nome que o servidor sugeriu. */
+  protected async baixar(caminho: string): Promise<{ arquivo: Blob; nome: string }> {
+    const resposta = await this.enviar(caminho, { method: "GET" });
+    if (!resposta.ok) {
+      const dados = await resposta.json().catch(() => ({}));
+      throw new Error(dados.erro || "Erro ao comunicar com o servidor.");
+    }
+    const disposicao = resposta.headers.get("Content-Disposition") ?? "";
+    const nome = /filename="?([^";]+)"?/.exec(disposicao)?.[1] ?? "arquivo";
+    return { arquivo: await resposta.blob(), nome };
+  }
+
+  private async enviar(caminho: string, opcoes: RequestInit): Promise<Response> {
     const token = SessaoUsuario.getToken();
     const headers = new Headers(opcoes.headers);
     if (token) {
@@ -52,6 +64,11 @@ export abstract class ApiClient {
       SessaoUsuario.encerrar();
       window.location.assign("/entrar");
     }
+    return resposta;
+  }
+
+  private async requisitar<T>(caminho: string, opcoes: RequestInit): Promise<T> {
+    const resposta = await this.enviar(caminho, opcoes);
 
     if (resposta.status === 204) {
       return undefined as T;

@@ -240,3 +240,31 @@ export function IconeEstrela({ tamanho }: PropsIcone) {
     </Svg>
   );
 }
+
+export function IconeBaixar({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" />
+      <path d="M4.5 19.5h15" />
+    </Svg>
+  );
+}
+
+export function IconeDesfazer({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <path d="M9 14 4.5 9.5 9 5" />
+      <path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3" />
+    </Svg>
+  );
+}
+
+export function IconeAlvo({ tamanho }: PropsIcone) {
+  return (
+    <Svg tamanho={tamanho}>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1.5" />
+    </Svg>
+  );
+}

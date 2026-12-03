@@ -1,6 +1,9 @@
 import { useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Aviso } from "../../components/Aviso";
+import { BotoesExportar } from "../../components/BotoesExportar";
+import { RelatorioParaExportar } from "../../models/RelatorioParaExportar";
+import { ExportadorDeRelatorio } from "../../services/ExportadorDeRelatorio";
 import { CartaoIndicador } from "../../components/CartaoIndicador";
 import { GraficoVendasPorDia } from "../../components/GraficoVendasPorDia";
 import { IconeCifrao, IconeEstrela, IconeRecibo, IconeSeta, IconeTendencia } from "../../components/Icones";
@@ -75,6 +78,10 @@ export function RelatorioMensalPage() {
         !erro && <p className="texto-secundario">Carregando...</p>
       ) : (
         <div className={carregando ? "pilha carregando" : "pilha"}>
+          <BotoesExportar
+            desabilitado={carregando}
+            onExportar={(formato) => ExportadorDeRelatorio.exportar(RelatorioParaExportar.doMes(dados), formato)}
+          />
           <div className="grade-indicadores">
             <CartaoIndicador
               icone={<IconeCifrao />}

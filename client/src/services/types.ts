@@ -30,6 +30,8 @@ export interface VendaDTO {
   /** `null` quando não precisou de troco (ou a venda não foi em dinheiro). */
   troco: TrocoDTO | null;
   criadoEm: string;
+  /** Só na resposta de quem acabou de registrar no balcão: código para desfazer e até quando vale. */
+  desfazer?: { codigo: string; ate: string };
 }
 
 export interface NovaVendaDTO {
@@ -92,9 +94,22 @@ export interface HistoricoDTO {
   vendas: VendaDTO[];
 }
 
-/** O dashboard mostra só o mês atual. */
+/** Progresso da meta do mês (calculado no servidor). */
+export interface MetaDTO {
+  mes: string;
+  valor: number;
+  vendido: number;
+  percentual: number;
+  falta: number;
+  atingida: boolean;
+  diasRestantes: number;
+  porDia: number;
+}
+
+/** O dashboard mostra só o mês atual (e a meta, se o master definiu uma). */
 export interface DashboardDTO {
   mes: RelatorioMensalDTO;
+  meta: MetaDTO | null;
 }
 
 export interface UsuarioDTO {

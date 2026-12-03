@@ -6,6 +6,8 @@ import { RelatorioController } from "./controllers/RelatorioController";
 import { AutenticacaoController } from "./controllers/AutenticacaoController";
 import { UsuarioController } from "./controllers/UsuarioController";
 import { PersonalizacaoController } from "./controllers/PersonalizacaoController";
+import { BackupController } from "./controllers/BackupController";
+import { MetaController } from "./controllers/MetaController";
 import { ErrorHandlerMiddleware } from "./middlewares/ErrorHandlerMiddleware";
 import { AutenticacaoMiddleware } from "./middlewares/AutenticacaoMiddleware";
 import { LimiteDeRequisicoes } from "./middlewares/LimiteDeRequisicoes";
@@ -29,6 +31,8 @@ export class App {
   private readonly relatorioController = new RelatorioController();
   private readonly usuarioController = new UsuarioController();
   private readonly personalizacaoController = new PersonalizacaoController();
+  private readonly backupController = new BackupController();
+  private readonly metaController = new MetaController();
   private readonly errorHandlerMiddleware = new ErrorHandlerMiddleware();
 
   // Controller de login e middleware compartilham o mesmo serviço (mesmo segredo de assinatura).
@@ -62,7 +66,8 @@ export class App {
   }
 
   private configurarMiddlewares(): void {
-    this.app.use(cors());
+    // Expõe o nome do arquivo nos downloads (backup): sem isso o navegador esconde o cabeçalho do painel.
+    this.app.use(cors({ exposedHeaders: ["Content-Disposition"] }));
     // A personalização leva a logo em base64: limite maior só nesta rota (as outras ficam com o padrão de 100 KB).
     this.app.use("/personalizacao", express.json({ limit: "1mb" }));
     this.app.use(express.json());
@@ -77,6 +82,13 @@ export class App {
     this.configurarRotasDeRelatorios();
     this.configurarRotasDeUsuarios();
     this.configurarRotasDePersonalizacao();
+
+    // Meta de vendas do mês (só master define; o dashboard mostra para todos do painel).
+    this.app.put("/metas/:mes", this.exigirLogin, this.soMaster, (req, res) => this.metaController.definir(req, res));
+    this.app.delete("/metas/:mes", this.exigirLogin, this.soMaster, (req, res) => this.metaController.remover(req, res));
+
+    // Cópia completa do banco para guardar fora do servidor (só master).
+    this.app.get("/backup", this.exigirLogin, this.soMaster, (req, res) => this.backupController.baixar(req, res));
   }
 
   private configurarRotasDeAutenticacao(): void {
@@ -97,6 +109,8 @@ export class App {
 
     // Público: é a tela do balcão, que os funcionários usam sem login.
     this.app.post("/vendas", limite, (req, res) => this.vendaController.registrar(req, res));
+    // Público também: desfazer exige o código de uso único que só quem lançou recebeu (vale 2 min).
+    this.app.post("/vendas/:id/desfazer", limite, (req, res) => this.vendaController.desfazer(req, res));
 
     this.app.get("/vendas", this.exigirLogin, (req, res) => this.vendaController.listar(req, res));
     this.app.get("/vendas/historico", this.exigirLogin, (req, res) => this.vendaController.historico(req, res));

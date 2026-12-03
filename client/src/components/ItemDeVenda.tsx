@@ -8,7 +8,7 @@ import { IconeFormaDePagamento } from "./Icones";
  * ícone, hora e forma na primeira linha; troco e observação embaixo, menores;
  * o valor à direita. Funciona bem na largura do celular.
  */
-export function ItemDeVenda({ venda }: { venda: VendaDTO }) {
+export function ItemDeVenda({ venda, extra }: { venda: VendaDTO; extra?: React.ReactNode }) {
   const detalhes = [
     venda.troco &&
       `Recebido ${new Dinheiro(venda.valorRecebido).formatar()} · troco ${new Dinheiro(venda.troco.valor).formatar()} (${venda.troco.formaNome})`,
@@ -29,6 +29,7 @@ export function ItemDeVenda({ venda }: { venda: VendaDTO }) {
             {detalhe}
           </span>
         ))}
+        {extra}
       </span>
       <strong className="item-venda-valor">{new Dinheiro(venda.valor).formatar()}</strong>
     </li>

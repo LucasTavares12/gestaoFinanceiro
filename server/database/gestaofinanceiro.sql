@@ -37,6 +37,14 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   UNIQUE KEY `uk_usuarios_email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Meta de vendas de cada mês (AAAA-MM), definida pelo master no dashboard.
+CREATE TABLE IF NOT EXISTS `metas` (
+  `mes` char(7) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `valor` decimal(12,2) NOT NULL,
+  `atualizado_em` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`mes`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Identidade visual escolhida pelo master no painel (uma linha só, id = 1).
 -- Sem linha, o sistema usa o padrão: fundo branco, textos pretos e destaque laranja.
 CREATE TABLE IF NOT EXISTS `personalizacao` (

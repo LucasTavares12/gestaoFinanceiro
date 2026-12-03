@@ -652,6 +652,41 @@
   margin-top: 18px;
 }
 
+/* Desfazer a venda recém-lançada (prazo de 2 minutos) */
+.botao-desfazer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: var(--raio-pequeno);
+  background: none;
+  color: var(--erro);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.botao-desfazer:hover:not(:disabled) {
+  background: var(--erro-fundo);
+}
+
+.botao-desfazer:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.botao-desfazer-pequeno {
+  align-self: flex-start;
+  min-height: 32px;
+  margin: 4px 0 0 -8px;
+  padding: 4px 8px;
+  font-size: 0.82rem;
+}
+
 .topo-balcao-linha {
   display: flex;
   align-items: center;
@@ -1242,6 +1277,105 @@ body.sem-rolagem {
   .grade-usuarios {
     grid-template-columns: 3fr 2fr;
   }
+}
+
+/* ---------- Meta do mês ---------- */
+.cartao-meta .titulo-secao.com-icone {
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.cartao-meta .titulo-secao .indicador-icone,
+.cartao-meta-vazia .indicador-icone {
+  margin: 0;
+}
+
+.cartao-meta-vazia {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  border-style: dashed;
+  border-color: var(--borda-forte);
+  box-shadow: none;
+}
+
+.cartao-meta-vazia > div {
+  flex: 1 1 220px;
+}
+
+.cartao-meta-vazia .titulo-secao {
+  margin-bottom: 2px;
+}
+
+.meta-valores {
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-valores strong {
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.meta-trilho {
+  height: 12px;
+  margin: 10px 0 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--superficie-2);
+  box-shadow: inset 0 0 0 1px var(--borda);
+}
+
+.meta-barra {
+  display: block;
+  height: 100%;
+  min-width: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cor-destaque) 75%, var(--cor-fundo)), var(--cor-destaque));
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.meta-atingida .meta-barra {
+  background: linear-gradient(90deg, color-mix(in srgb, #16a34a 70%, var(--cor-fundo)), #16a34a);
+}
+
+.meta-atingida .meta-situacao strong {
+  color: var(--sucesso);
+}
+
+.meta-situacao {
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Exportar / backup ---------- */
+.botoes-exportar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.botoes-exportar .aviso {
+  flex-basis: 100%;
+}
+
+.cartao-backup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.cartao-backup > div {
+  flex: 1 1 280px;
+}
+
+.cartao-backup .titulo-secao {
+  margin-bottom: 4px;
 }
 
 /* ---------- Gráfico de vendas por dia ---------- */

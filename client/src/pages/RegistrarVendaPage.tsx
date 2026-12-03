@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Aviso } from "../components/Aviso";
 import { ItemDeVenda } from "../components/ItemDeVenda";
 import { Marca } from "../components/Marca";
 import { CampoDeValor } from "../components/CampoDeValor";
 import { CampoPagamentoEmDinheiro } from "../components/CampoPagamentoEmDinheiro";
-import { IconeAdicionar, IconeConfirmado, IconeFormaDePagamento } from "../components/Icones";
+import { IconeAdicionar, IconeConfirmado, IconeDesfazer, IconeFormaDePagamento } from "../components/Icones";
 import { SeletorFormaDePagamento } from "../components/SeletorFormaDePagamento";
 import { DataDaVenda } from "../models/DataDaVenda";
 import { Dinheiro } from "../models/Dinheiro";
@@ -16,6 +16,14 @@ import { VendaService } from "../services/VendaService";
 import type { CodigoFormaDePagamento, VendaDTO } from "../services/types";
 
 const vendaService = new VendaService();
+
+type JanelasDeDesfazer = Record<number, { codigo: string; ate: number }>;
+
+/** "1:45" — quanto falta para acabar o prazo de desfazer. */
+function formatarRestante(ms: number): string {
+  const segundos = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, "0")}`;
+}
 
 /**
  * Tela inicial, usada pelos funcionários no balcão (sem login): informa o valor e a
@@ -31,6 +39,23 @@ export function RegistrarVendaPage() {
   const [erro, setErro] = useState("");
   const [ultima, setUltima] = useState<VendaDTO | null>(null);
   const [lancadasAgora, setLancadasAgora] = useState<VendaDTO[]>([]);
+  const [aviso, setAviso] = useState("");
+  // Desfazer: código de cada venda recém-lançada neste aparelho e até quando vale.
+  const [janelas, setJanelas] = useState<JanelasDeDesfazer>({});
+  const [agora, setAgora] = useState(() => Date.now());
+  const [desfazendo, setDesfazendo] = useState<number | null>(null);
+
+  const algumaJanelaAberta = Object.values(janelas).some((janela) => janela.ate > agora);
+  const restante = (venda: VendaDTO) => (janelas[venda.id] ? janelas[venda.id].ate - agora : 0);
+
+  // Relógio da contagem regressiva, só enquanto há venda que ainda dá para desfazer.
+  useEffect(() => {
+    if (!algumaJanelaAberta) {
+      return;
+    }
+    const relogio = setInterval(() => setAgora(Date.now()), 1000);
+    return () => clearInterval(relogio);
+  }, [algumaJanelaAberta]);
 
   const podeEnviar = valor.estaPreenchido() && forma !== null && pagamento.problema(valor, forma) === null && !enviando;
 
@@ -41,6 +66,7 @@ export function RegistrarVendaPage() {
     }
     setEnviando(true);
     setErro("");
+    setAviso("");
     try {
       const venda = await vendaService.registrar({
         valor: valor.getValor(),
@@ -50,6 +76,11 @@ export function RegistrarVendaPage() {
       });
       setUltima(venda);
       setLancadasAgora((anteriores) => [venda, ...anteriores].slice(0, 10));
+      if (venda.desfazer) {
+        const { codigo, ate } = venda.desfazer;
+        setJanelas((anteriores) => ({ ...anteriores, [venda.id]: { codigo, ate: Date.parse(ate) } }));
+        setAgora(Date.now());
+      }
       limparCampos();
     } catch (e) {
       setErro((e as Error).message);
@@ -70,7 +101,43 @@ export function RegistrarVendaPage() {
   /** Volta para o formulário, com tudo em branco, pronto para a próxima venda. */
   function registrarOutra() {
     limparCampos();
+    setAviso("");
     setUltima(null);
+  }
+
+  function esquecerJanela(id: number) {
+    setJanelas((anteriores) => {
+      const { [id]: _removida, ...resto } = anteriores;
+      void _removida;
+      return resto;
+    });
+  }
+
+  /** Desfaz uma venda recém-lançada e devolve os dados para o formulário, para corrigir. */
+  async function desfazer(venda: VendaDTO) {
+    const janela = janelas[venda.id];
+    if (!janela) {
+      return;
+    }
+    setDesfazendo(venda.id);
+    setErro("");
+    try {
+      await vendaService.desfazer(venda.id, janela.codigo);
+      esquecerJanela(venda.id);
+      setLancadasAgora((anteriores) => anteriores.filter((v) => v.id !== venda.id));
+      setValor(ValorDigitado.deValor(venda.valor));
+      setForma(venda.formaPagamento);
+      setPagamento(PagamentoEmDinheiro.daVenda(venda));
+      setObservacao(venda.observacao ?? "");
+      setMostrarObservacao(Boolean(venda.observacao));
+      setUltima(null);
+      setAviso(`Venda de ${new Dinheiro(venda.valor).formatar()} desfeita. Os dados voltaram para o formulário: corrija e registre de novo.`);
+    } catch (e) {
+      esquecerJanela(venda.id); // prazo acabou ou o responsável já mexeu nela
+      setErro((e as Error).message);
+    } finally {
+      setDesfazendo(null);
+    }
   }
 
   const hoje = DataDaVenda.hoje().formatarLongo();
@@ -132,6 +199,18 @@ export function RegistrarVendaPage() {
             <button type="button" className="botao-primario botao-grande" onClick={registrarOutra} autoFocus>
               <IconeAdicionar /> Registrar outra venda
             </button>
+            {restante(ultima) > 0 && (
+              <button
+                type="button"
+                className="botao-desfazer"
+                onClick={() => desfazer(ultima)}
+                disabled={desfazendo === ultima.id}
+              >
+                <IconeDesfazer tamanho={18} />
+                {desfazendo === ultima.id ? "Desfazendo..." : `Lançou errado? Desfazer (${formatarRestante(restante(ultima))})`}
+              </button>
+            )}
+            {erro && <Aviso tipo="erro">{erro}</Aviso>}
           </section>
         ) : (
           <form className="cartao formulario formulario-venda" onSubmit={registrar}>
@@ -173,6 +252,7 @@ export function RegistrarVendaPage() {
               </button>
             )}
 
+            {aviso && <Aviso tipo="sucesso">{aviso}</Aviso>}
             {erro && <Aviso tipo="erro">{erro}</Aviso>}
 
             {/* No celular, o botão fica preso embaixo da tela enquanto o formulário está visível. */}
@@ -193,11 +273,28 @@ export function RegistrarVendaPage() {
             <h2 className="titulo-secao">Registradas agora neste aparelho</h2>
             <ul className="lista-simples">
               {lancadasAgora.map((venda) => (
-                <ItemDeVenda key={venda.id} venda={venda} />
+                <ItemDeVenda
+                  key={venda.id}
+                  venda={venda}
+                  extra={
+                    restante(venda) > 0 && (
+                      <button
+                        type="button"
+                        className="botao-desfazer botao-desfazer-pequeno"
+                        onClick={() => desfazer(venda)}
+                        disabled={desfazendo === venda.id}
+                      >
+                        <IconeDesfazer tamanho={14} />
+                        {desfazendo === venda.id ? "Desfazendo..." : `Desfazer (${formatarRestante(restante(venda))})`}
+                      </button>
+                    )
+                  }
+                />
               ))}
             </ul>
             <p className="texto-secundario texto-pequeno">
-              Lançou algo errado? Avise o responsável: a correção é feita no painel.
+              Lançou algo errado? Até 2 minutos depois dá para desfazer aqui; depois disso, avise o responsável (a
+              correção é feita no painel).
             </p>
           </section>
         )}

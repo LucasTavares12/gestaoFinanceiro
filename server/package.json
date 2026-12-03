@@ -7,6 +7,9 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
+    "backup": "tsx src/scripts/backup.ts",
+    "backup:prod": "node dist/scripts/backup.js",
+    "gerar-segredo": "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-include=src/module/** --test-coverage-include=src/erros/** tests/*.test.ts"
   },

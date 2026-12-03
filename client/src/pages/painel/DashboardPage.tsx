@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Aviso } from "../../components/Aviso";
 import { CartaoIndicador } from "../../components/CartaoIndicador";
+import { CartaoMeta } from "../../components/CartaoMeta";
 import { IconeCifrao, IconeEstrela, IconeRecibo, IconeTendencia } from "../../components/Icones";
 import { GraficoVendasPorDia } from "../../components/GraficoVendasPorDia";
 import { ContaDoCaixa } from "../../components/ContaDoCaixa";
@@ -29,7 +30,7 @@ export function DashboardPage() {
     return erro ? <Aviso tipo="erro">{erro}</Aviso> : <p className="texto-secundario">Carregando...</p>;
   }
 
-  const { mes } = dados;
+  const { mes, meta } = dados;
   const mesAtual = new MesReferencia(mes.mes);
   const mesAnterior = new MesReferencia(mes.mesAnterior.mes);
 
@@ -73,6 +74,8 @@ export function DashboardPage() {
           detalhe={mes.melhorDia ? new DataDaVenda(mes.melhorDia.data).formatarLongo() : "Nenhuma venda ainda"}
         />
       </div>
+
+      <CartaoMeta mes={mes.mes} meta={meta} podeEditar={SessaoUsuario.ehMaster()} onAlterada={recarregar} />
 
       <section className="cartao">
         <div className="cabecalho-secao">

@@ -24,7 +24,12 @@ services:
       DB_USER: root
       DB_PASSWORD: ${DB_PASSWORD:-root}
       DB_NAME: gestaofinanceiro
-      TOKEN_SEGREDO: ${TOKEN_SEGREDO:-segredo-de-desenvolvimento}
+      # Obrigatório: defina TOKEN_SEGREDO num arquivo .env ao lado deste (gere com `cd server && npm run gerar-segredo`).
+      TOKEN_SEGREDO: ${TOKEN_SEGREDO:?defina TOKEN_SEGREDO no .env (cd server && npm run gerar-segredo)}
+      NODE_ENV: production
+    volumes:
+      # Backups diários ficam fora do container, em server/backups
+      - ./server/backups:/app/backups
     depends_on:
       db:
         condition: service_healthy

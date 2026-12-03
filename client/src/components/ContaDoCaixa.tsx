@@ -33,7 +33,7 @@ export function ContaDoCaixa({ resumo }: { resumo: ResumoDTO }) {
                 {ondeSaiu} · {quantidade} {quantidade === 1 ? "troco" : "trocos"}
               </span>
             </span>
-            <span className="item-venda-valor saida">{new Dinheiro(-(troco?.total ?? 0)).formatar()}</span>
+            <span className="item-venda-valor saida">{new Dinheiro(-(troco?.total ?? 0) || 0).formatar()}</span>
           </li>
         );
       })}
