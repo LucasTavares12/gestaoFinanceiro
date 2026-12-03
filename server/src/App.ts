@@ -8,6 +8,7 @@ import { UsuarioController } from "./controllers/UsuarioController";
 import { PersonalizacaoController } from "./controllers/PersonalizacaoController";
 import { BackupController } from "./controllers/BackupController";
 import { MetaController } from "./controllers/MetaController";
+import { TaxaController } from "./controllers/TaxaController";
 import { ErrorHandlerMiddleware } from "./middlewares/ErrorHandlerMiddleware";
 import { AutenticacaoMiddleware } from "./middlewares/AutenticacaoMiddleware";
 import { LimiteDeRequisicoes } from "./middlewares/LimiteDeRequisicoes";
@@ -20,7 +21,8 @@ import { AutenticacaoService } from "./services/AutenticacaoService";
  * Rotas públicas: lançar venda (tela do balcão), login e primeiro acesso.
  * Rotas do painel (com login): relatórios e dashboard (master e gerente);
  * corrigir/apagar vendas, gerenciar usuários e personalizar logo e cores (só master).
- * A personalização é lida sem login, porque o balcão também mostra a logo e as cores.
+ * A personalização é lida sem login, porque o balcão também mostra a logo e as cores;
+ * as taxas do cartão também, porque o balcão simula o parcelamento no crédito.
  */
 export class App {
   private static readonly PORTA_PADRAO = 3000;
@@ -33,6 +35,7 @@ export class App {
   private readonly personalizacaoController = new PersonalizacaoController();
   private readonly backupController = new BackupController();
   private readonly metaController = new MetaController();
+  private readonly taxaController = new TaxaController();
   private readonly errorHandlerMiddleware = new ErrorHandlerMiddleware();
 
   // Controller de login e middleware compartilham o mesmo serviço (mesmo segredo de assinatura).
@@ -86,6 +89,15 @@ export class App {
     // Meta de vendas do mês (só master define; o dashboard mostra para todos do painel).
     this.app.put("/metas/:mes", this.exigirLogin, this.soMaster, (req, res) => this.metaController.definir(req, res));
     this.app.delete("/metas/:mes", this.exigirLogin, this.soMaster, (req, res) => this.metaController.remover(req, res));
+
+    // Taxas do cartão no crédito: o balcão (sem login) lê para simular; só o master altera e liga/desliga.
+    this.app.get("/taxas-cartao", (req, res) => this.taxaController.buscar(req, res));
+    this.app.put("/taxas-cartao", this.exigirLogin, this.soMaster, (req, res) =>
+      this.taxaController.salvarTaxas(req, res)
+    );
+    this.app.put("/taxas-cartao/simulacao", this.exigirLogin, this.soMaster, (req, res) =>
+      this.taxaController.definirSimulacao(req, res)
+    );
 
     // Cópia completa do banco para guardar fora do servidor (só master).
     this.app.get("/backup", this.exigirLogin, this.soMaster, (req, res) => this.backupController.baixar(req, res));

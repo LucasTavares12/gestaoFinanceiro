@@ -54,7 +54,7 @@ Também verificamos se o código respeita os princípios de POO, principalmente 
 
 ## 5. Casos de teste
 
-### Back-end — testes automatizados (`npm test`, 52 casos)
+### Back-end — testes automatizados (`npm test`, 62 casos)
 
 | ID | Caso | Resultado esperado | Arquivo |
 |---|---|---|---|

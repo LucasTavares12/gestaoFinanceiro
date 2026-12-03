@@ -5,17 +5,23 @@ import { ItemDeVenda } from "../components/ItemDeVenda";
 import { Marca } from "../components/Marca";
 import { CampoDeValor } from "../components/CampoDeValor";
 import { CampoPagamentoEmDinheiro } from "../components/CampoPagamentoEmDinheiro";
+import { CampoPagamentoNoCredito } from "../components/CampoPagamentoNoCredito";
 import { IconeAdicionar, IconeConfirmado, IconeDesfazer, IconeFormaDePagamento } from "../components/Icones";
 import { SeletorFormaDePagamento } from "../components/SeletorFormaDePagamento";
 import { DataDaVenda } from "../models/DataDaVenda";
 import { Dinheiro } from "../models/Dinheiro";
 import { PagamentoEmDinheiro } from "../models/PagamentoEmDinheiro";
+import { PagamentoNoCredito } from "../models/PagamentoNoCredito";
 import { ValorDigitado } from "../models/ValorDigitado";
 import { SessaoUsuario } from "../services/SessaoUsuario";
+import { TaxaService } from "../services/TaxaService";
 import { VendaService } from "../services/VendaService";
+import { useRequisicao } from "../hooks/useRequisicao";
 import type { CodigoFormaDePagamento, VendaDTO } from "../services/types";
 
 const vendaService = new VendaService();
+const taxaService = new TaxaService();
+const buscarTaxas = () => taxaService.buscar();
 
 type JanelasDeDesfazer = Record<number, { codigo: string; ate: number }>;
 
@@ -33,6 +39,9 @@ export function RegistrarVendaPage() {
   const [valor, setValor] = useState(ValorDigitado.vazio());
   const [forma, setForma] = useState<CodigoFormaDePagamento | null>(null);
   const [pagamento, setPagamento] = useState(PagamentoEmDinheiro.vazio());
+  const [credito, setCredito] = useState(PagamentoNoCredito.vazio());
+  // Taxas do cartão, para simular o parcelamento no crédito (recarregadas ao escolher crédito).
+  const taxas = useRequisicao(buscarTaxas);
   const [observacao, setObservacao] = useState("");
   const [mostrarObservacao, setMostrarObservacao] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -57,7 +66,23 @@ export function RegistrarVendaPage() {
     return () => clearInterval(relogio);
   }, [algumaJanelaAberta]);
 
-  const podeEnviar = valor.estaPreenchido() && forma !== null && pagamento.problema(valor, forma) === null && !enviando;
+  // Simulação das parcelas no crédito: só quando o master deixou ligada no painel.
+  // Desligada (ou sem conseguir carregar), a venda no crédito vai só com o valor e a forma.
+  const simular = taxas.dados?.simulacaoAtiva === true;
+
+  const podeEnviar =
+    valor.estaPreenchido() &&
+    forma !== null &&
+    pagamento.problema(valor, forma) === null &&
+    (!simular || credito.problema(forma) === null) &&
+    !enviando;
+
+  function escolherForma(codigo: CodigoFormaDePagamento) {
+    setForma(codigo);
+    if (codigo === "CARTAO_CREDITO") {
+      taxas.recarregar(); // pega as taxas mais recentes, caso o master tenha mudado
+    }
+  }
 
   async function registrar(evento: React.FormEvent) {
     evento.preventDefault();
@@ -73,6 +98,7 @@ export function RegistrarVendaPage() {
         formaPagamento: forma,
         observacao,
         troco: pagamento.trocoParaEnvio(valor, forma),
+        credito: simular ? credito.paraEnvio(forma) : null,
       });
       setUltima(venda);
       setLancadasAgora((anteriores) => [venda, ...anteriores].slice(0, 10));
@@ -93,6 +119,7 @@ export function RegistrarVendaPage() {
     setValor(ValorDigitado.vazio());
     setForma(null);
     setPagamento(PagamentoEmDinheiro.vazio());
+    setCredito(PagamentoNoCredito.vazio());
     setObservacao("");
     setMostrarObservacao(false);
     setErro("");
@@ -128,6 +155,7 @@ export function RegistrarVendaPage() {
       setValor(ValorDigitado.deValor(venda.valor));
       setForma(venda.formaPagamento);
       setPagamento(PagamentoEmDinheiro.daVenda(venda));
+      setCredito(PagamentoNoCredito.daVenda(venda));
       setObservacao(venda.observacao ?? "");
       setMostrarObservacao(Boolean(venda.observacao));
       setUltima(null);
@@ -174,8 +202,24 @@ export function RegistrarVendaPage() {
               <IconeFormaDePagamento forma={ultima.formaPagamento} tamanho={18} />
               {ultima.formaPagamentoNome} · {DataDaVenda.hora(ultima.criadoEm)}
             </p>
-            {(ultima.troco || ultima.observacao) && (
+            {(ultima.troco || ultima.credito || ultima.observacao) && (
               <dl className="confirmacao-detalhes">
+                {ultima.credito && (
+                  <>
+                    <div>
+                      <dt>Crédito {ultima.credito.bandeiraNome}</dt>
+                      <dd>
+                        {ultima.credito.parcelas === 1
+                          ? "À vista"
+                          : `${ultima.credito.parcelas}x de ${new Dinheiro(ultima.credito.valorParcela).formatar()}`}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Cobrado na maquininha</dt>
+                      <dd>{new Dinheiro(ultima.credito.valorCobrado).formatar()}</dd>
+                    </div>
+                  </>
+                )}
                 {ultima.troco && (
                   <>
                     <div>
@@ -221,13 +265,23 @@ export function RegistrarVendaPage() {
             </div>
 
             <span className="rotulo">Forma de pagamento</span>
-            <SeletorFormaDePagamento selecionada={forma} onSelecionar={setForma} />
+            <SeletorFormaDePagamento selecionada={forma} onSelecionar={escolherForma} />
             {forma === "DINHEIRO" && (
               <CampoPagamentoEmDinheiro
                 id="dinheiro-venda"
                 valorDaVenda={valor}
                 pagamento={pagamento}
                 onChange={setPagamento}
+              />
+            )}
+            {forma === "CARTAO_CREDITO" && simular && (
+              <CampoPagamentoNoCredito
+                id="credito-venda"
+                valorDaVenda={valor}
+                taxas={taxas.dados ?? null}
+                erroAoCarregar={taxas.erro}
+                pagamento={credito}
+                onChange={setCredito}
               />
             )}
 

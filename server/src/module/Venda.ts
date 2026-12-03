@@ -1,6 +1,8 @@
 import { ErroDeValidacao } from "../erros/ErroDeValidacao";
 import { DataDaVenda } from "./DataDaVenda";
 import { FormaDePagamento } from "./FormaDePagamento";
+import { PagamentoNoCredito } from "./PagamentoNoCredito";
+import { TabelaDeTaxas } from "./TabelaDeTaxas";
 import { Troco } from "./Troco";
 
 export interface DadosDaVenda {
@@ -10,6 +12,7 @@ export interface DadosDaVenda {
   forma: FormaDePagamento;
   observacao: string | null;
   troco: Troco | null;
+  credito: PagamentoNoCredito | null;
   criadoEm: Date | null;
 }
 
@@ -23,6 +26,9 @@ export interface DadosDaVenda {
  * dinheiro ou Pix:
  *   valor recebido = valor da venda + troco   (ex: R$ 49,90 + R$ 50,10 = R$ 100,00)
  * Sem troco (valor certinho, ou em Pix/cartão), o recebido é o próprio valor da venda.
+ *
+ * No cartão de crédito, guarda também a bandeira, as parcelas e o valor cobrado na
+ * maquininha (com a taxa repassada ao cliente). O `valor` continua sendo o da venda.
  */
 export class Venda {
   public static readonly VALOR_MAXIMO = 1_000_000;
@@ -34,6 +40,7 @@ export class Venda {
   private forma: FormaDePagamento;
   private observacao: string | null;
   private troco: Troco | null;
+  private credito: PagamentoNoCredito | null;
   private readonly criadoEm: Date | null;
 
   private constructor(dados: DadosDaVenda) {
@@ -43,19 +50,24 @@ export class Venda {
     this.forma = dados.forma;
     this.observacao = dados.observacao;
     this.troco = dados.troco;
+    this.credito = dados.credito;
     this.criadoEm = dados.criadoEm;
   }
 
   /**
    * Venda nova, lançada agora pela tela. Por padrão entra no dia de hoje.
    * `troco`: `null` (sem troco) ou `{ valor, forma }` — só em venda paga em dinheiro.
+   * `credito`: `null` ou `{ bandeira, parcelas }` — só no cartão de crédito; o valor cobrado
+   * é calculado com as `taxas` do cartão.
    */
   public static nova(
     valor: unknown,
     forma: unknown,
     observacao: unknown,
     data: DataDaVenda = DataDaVenda.hoje(),
-    troco: unknown = null
+    troco: unknown = null,
+    credito: unknown = null,
+    taxas: TabelaDeTaxas = TabelaDeTaxas.exemplo()
   ): Venda {
     const valorValido = Venda.validarValor(valor);
     const formaValida = FormaDePagamento.deCodigo(forma);
@@ -66,6 +78,7 @@ export class Venda {
       forma: formaValida,
       observacao: Venda.validarObservacao(observacao),
       troco: Venda.validarTroco(troco, formaValida),
+      credito: Venda.validarCredito(credito, formaValida, valorValido, taxas),
       criadoEm: null,
     });
   }
@@ -75,16 +88,32 @@ export class Venda {
     return new Venda(dados);
   }
 
-  /** Corrige uma venda lançada errada (valor, forma, observação ou troco). A data não muda. */
-  public corrigir(valor: unknown, forma: unknown, observacao: unknown, troco: unknown = null): void {
+  /**
+   * Corrige uma venda lançada errada (valor, forma, observação, troco ou parcelamento). A data não muda.
+   * Se o valor, a bandeira e as parcelas continuam os mesmos, o valor cobrado na época é mantido
+   * (mesmo que as taxas tenham mudado depois).
+   */
+  public corrigir(
+    valor: unknown,
+    forma: unknown,
+    observacao: unknown,
+    troco: unknown = null,
+    credito: unknown = null,
+    taxas: TabelaDeTaxas = TabelaDeTaxas.exemplo()
+  ): void {
     const novoValor = Venda.validarValor(valor);
     const novaForma = FormaDePagamento.deCodigo(forma);
     const novaObservacao = Venda.validarObservacao(observacao);
     const novoTroco = Venda.validarTroco(troco, novaForma);
+    let novoCredito = Venda.validarCredito(credito, novaForma, novoValor, taxas);
+    if (novoCredito && this.credito && novoValor === this.valor && novoCredito.mesmaEscolha(this.credito)) {
+      novoCredito = this.credito;
+    }
     this.valor = novoValor;
     this.forma = novaForma;
     this.observacao = novaObservacao;
     this.troco = novoTroco;
+    this.credito = novoCredito;
   }
 
   public getId(): number | null {
@@ -127,6 +156,11 @@ export class Venda {
     return this.troco;
   }
 
+  /** Bandeira, parcelas e valor cobrado no crédito, ou `null` se não foi no crédito parcelado. */
+  public getCredito(): PagamentoNoCredito | null {
+    return this.credito;
+  }
+
   public getCriadoEm(): Date | null {
     return this.criadoEm;
   }
@@ -141,6 +175,7 @@ export class Venda {
       formaPagamentoNome: this.forma.getNome(),
       observacao: this.observacao,
       troco: this.troco?.toJSON() ?? null,
+      credito: this.credito?.toJSON() ?? null,
       criadoEm: this.criadoEm,
     };
   }
@@ -169,6 +204,19 @@ export class Venda {
       throw new ErroDeValidacao("Troco só existe em venda paga em dinheiro.");
     }
     return trocoValido;
+  }
+
+  private static validarCredito(
+    credito: unknown,
+    forma: FormaDePagamento,
+    valor: number,
+    taxas: TabelaDeTaxas
+  ): PagamentoNoCredito | null {
+    const creditoValido = PagamentoNoCredito.deDados(credito, valor, taxas);
+    if (creditoValido && forma !== FormaDePagamento.CARTAO_CREDITO) {
+      throw new ErroDeValidacao("Bandeira e parcelas só existem em venda no cartão de crédito.");
+    }
+    return creditoValido;
   }
 
   private static validarObservacao(observacao: unknown): string | null {

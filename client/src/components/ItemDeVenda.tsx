@@ -1,17 +1,20 @@
 import { DataDaVenda } from "../models/DataDaVenda";
 import { Dinheiro } from "../models/Dinheiro";
+import { PagamentoNoCredito } from "../models/PagamentoNoCredito";
 import type { VendaDTO } from "../services/types";
 import { IconeFormaDePagamento } from "./Icones";
 
 /**
  * Uma venda numa lista simples (dashboard e "Registradas agora" do balcão):
- * ícone, hora e forma na primeira linha; troco e observação embaixo, menores;
+ * ícone, hora e forma na primeira linha; troco, parcelamento e observação embaixo, menores;
  * o valor à direita. Funciona bem na largura do celular.
  */
 export function ItemDeVenda({ venda, extra }: { venda: VendaDTO; extra?: React.ReactNode }) {
   const detalhes = [
     venda.troco &&
       `Recebido ${new Dinheiro(venda.valorRecebido).formatar()} · troco ${new Dinheiro(venda.troco.valor).formatar()} (${venda.troco.formaNome})`,
+    venda.credito &&
+      `${PagamentoNoCredito.descrever(venda.credito)} · cobrado ${new Dinheiro(venda.credito.valorCobrado).formatar()}`,
     venda.observacao,
   ].filter(Boolean);
 

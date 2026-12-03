@@ -4,6 +4,7 @@ import {
   IconeAdicionar,
   IconeCalendario,
   IconeFechar,
+  IconeFormaDePagamento,
   IconeGrafico,
   IconeHistorico,
   IconeInicio,
@@ -99,6 +100,9 @@ export function PainelLayout() {
               </NavLink>
               <NavLink to="/painel/personalizacao" className={classe}>
                 <IconePincel /> Personalização
+              </NavLink>
+              <NavLink to="/painel/taxas" className={classe}>
+                <IconeFormaDePagamento forma="CARTAO_CREDITO" /> Taxas do cartão
               </NavLink>
             </>
           )}

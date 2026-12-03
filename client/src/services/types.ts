@@ -5,6 +5,41 @@ export type CodigoPerfil = "MASTER" | "GERENTE";
 /** O troco só é devolvido em dinheiro ou em Pix. */
 export type CodigoFormaDoTroco = "DINHEIRO" | "PIX";
 
+export type CodigoBandeira = "VISA" | "MASTERCARD" | "ELO" | "HIPERCARD" | "AMEX";
+
+/** Como foi a cobrança no cartão de crédito (o valor da venda continua sendo `VendaDTO.valor`). */
+export interface CreditoDTO {
+  bandeira: CodigoBandeira;
+  bandeiraNome: string;
+  parcelas: number;
+  /** Quanto a maquininha cobrou: valor da venda + taxa repassada ao cliente. */
+  valorCobrado: number;
+  valorParcela: number;
+}
+
+/** O que o balcão envia: o servidor calcula o valor cobrado com as taxas cadastradas. */
+export interface NovoCreditoDTO {
+  bandeira: CodigoBandeira;
+  parcelas: number;
+}
+
+/** Taxas de uma bandeira no crédito, em %: `taxas[0]` = 1x (à vista), `taxas[1]` = 2x... */
+export interface TaxasDaBandeiraDTO {
+  codigo: CodigoBandeira;
+  nome: string;
+  taxas: number[];
+}
+
+/** Como o balcão trata o crédito: se simula as parcelas e as taxas de cada bandeira. */
+export interface TaxasDoCreditoDTO {
+  /** Desligada: a venda no crédito leva só valor e forma, sem simular. */
+  simulacaoAtiva: boolean;
+  /** false enquanto o master não salvou as taxas da loja (estão as de exemplo). */
+  configurada: boolean;
+  maximoDeParcelas: number;
+  bandeiras: TaxasDaBandeiraDTO[];
+}
+
 /** Troco devolvido numa venda paga em dinheiro (saída de caixa). */
 export interface TrocoDTO {
   valor: number;
@@ -29,6 +64,8 @@ export interface VendaDTO {
   observacao: string | null;
   /** `null` quando não precisou de troco (ou a venda não foi em dinheiro). */
   troco: TrocoDTO | null;
+  /** Bandeira e parcelas, quando foi no cartão de crédito e o parcelamento foi informado. */
+  credito: CreditoDTO | null;
   criadoEm: string;
   /** Só na resposta de quem acabou de registrar no balcão: código para desfazer e até quando vale. */
   desfazer?: { codigo: string; ate: string };
@@ -39,6 +76,7 @@ export interface NovaVendaDTO {
   formaPagamento: CodigoFormaDePagamento;
   observacao: string;
   troco: NovoTrocoDTO | null;
+  credito: NovoCreditoDTO | null;
 }
 
 export interface TotalPorFormaDTO {

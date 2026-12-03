@@ -5,6 +5,7 @@ import { HistoricoDeVendas } from "../module/HistoricoDeVendas";
 import { JanelaDeDesfazer } from "../module/JanelaDeDesfazer";
 import { Venda } from "../module/Venda";
 import { VendaRepository } from "../repositories/VendaRepository";
+import { TaxaService } from "./TaxaService";
 
 export interface DadosDeVendaRecebidos {
   valor: unknown;
@@ -12,13 +13,16 @@ export interface DadosDeVendaRecebidos {
   observacao?: unknown;
   /** `null` (sem troco) ou `{ valor, forma }` — só em venda paga em dinheiro. */
   troco?: unknown;
+  /** `null` ou `{ bandeira, parcelas }` — só no cartão de crédito. O valor cobrado é calculado aqui. */
+  credito?: unknown;
 }
 
 /** Casos de uso das vendas: lançar (balcão), listar e histórico (painel), corrigir e apagar (master). */
 export class VendaService {
   constructor(
     private readonly repositorio = new VendaRepository(),
-    private readonly janelaDeDesfazer = new JanelaDeDesfazer()
+    private readonly janelaDeDesfazer = new JanelaDeDesfazer(),
+    private readonly taxas = new TaxaService()
   ) {}
 
   /**
@@ -26,7 +30,15 @@ export class VendaService {
    * Junto vem o código para desfazer (só quem lançou recebe), válido por 2 minutos.
    */
   public async registrar(dados: DadosDeVendaRecebidos): Promise<{ venda: Venda; desfazer: { codigo: string; ate: string } }> {
-    const venda = Venda.nova(dados.valor, dados.formaPagamento, dados.observacao, undefined, dados.troco);
+    const venda = Venda.nova(
+      dados.valor,
+      dados.formaPagamento,
+      dados.observacao,
+      undefined,
+      dados.troco,
+      dados.credito,
+      (await this.taxas.buscar()).getTaxas()
+    );
     const salva = await this.repositorio.salvar(venda);
     return { venda: salva, desfazer: this.janelaDeDesfazer.abrir(salva.getId() as number) };
   }
@@ -54,7 +66,14 @@ export class VendaService {
 
   public async corrigir(id: number, dados: DadosDeVendaRecebidos): Promise<Venda> {
     const venda = await this.buscar(id);
-    venda.corrigir(dados.valor, dados.formaPagamento, dados.observacao, dados.troco);
+    venda.corrigir(
+      dados.valor,
+      dados.formaPagamento,
+      dados.observacao,
+      dados.troco,
+      dados.credito,
+      (await this.taxas.buscar()).getTaxas()
+    );
     await this.repositorio.atualizar(venda);
     this.janelaDeDesfazer.fechar(id); // corrigida pelo master: o balcão não desfaz mais
     return venda;

@@ -8,6 +8,7 @@ import { RelatorioMensalPage } from "./pages/painel/RelatorioMensalPage";
 import { UsuariosPage } from "./pages/painel/UsuariosPage";
 import { HistoricoPage } from "./pages/painel/HistoricoPage";
 import { PersonalizacaoPage } from "./pages/painel/PersonalizacaoPage";
+import { TaxasDoCartaoPage } from "./pages/painel/TaxasDoCartaoPage";
 import "./App.css";
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
         <Route path="historico" element={<HistoricoPage />} />
         <Route path="usuarios" element={<UsuariosPage />} />
         <Route path="personalizacao" element={<PersonalizacaoPage />} />
+        <Route path="taxas" element={<TaxasDoCartaoPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

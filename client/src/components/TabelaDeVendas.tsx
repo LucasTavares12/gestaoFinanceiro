@@ -1,5 +1,6 @@
 import { DataDaVenda } from "../models/DataDaVenda";
 import { Dinheiro } from "../models/Dinheiro";
+import { PagamentoNoCredito } from "../models/PagamentoNoCredito";
 import type { VendaDTO } from "../services/types";
 import { IconeFormaDePagamento } from "./Icones";
 
@@ -39,6 +40,13 @@ export function TabelaDeVendas({ vendas, podeAlterar, onEditar, onApagar }: Prop
                 <IconeFormaDePagamento forma={venda.formaPagamento} tamanho={18} />
                 {venda.formaPagamentoNome}
               </span>
+              {venda.credito && (
+                <span className="troco-da-venda">
+                  {PagamentoNoCredito.descrever(venda.credito)}
+                  <br />
+                  cobrado {new Dinheiro(venda.credito.valorCobrado).formatar()}
+                </span>
+              )}
             </td>
             <td data-rotulo="Observação" className={venda.observacao ? "texto-secundario" : "texto-secundario sem-observacao"}>{venda.observacao ?? "—"}</td>
             <td data-rotulo="Valor" className="numero">

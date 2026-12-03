@@ -1,6 +1,7 @@
 import { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { DataDaVenda } from "../module/DataDaVenda";
 import { FormaDePagamento } from "../module/FormaDePagamento";
+import { PagamentoNoCredito } from "../module/PagamentoNoCredito";
 import { Troco } from "../module/Troco";
 import { Venda } from "../module/Venda";
 import { Repositorio } from "./Repositorio";
@@ -13,10 +14,16 @@ interface LinhaVenda extends RowDataPacket {
   observacao: string | null;
   troco_valor: number | null;
   troco_forma: string | null;
+  cartao_bandeira: string | null;
+  cartao_parcelas: number | null;
+  cartao_valor_cobrado: number | null;
   criado_em: Date;
 }
 
-/** Leitura e gravação das vendas (tabela "vendas"), com o troco nas colunas troco_valor/troco_forma. */
+/**
+ * Leitura e gravação das vendas (tabela "vendas"), com o troco nas colunas troco_valor/troco_forma
+ * e o parcelamento no crédito em cartao_bandeira/cartao_parcelas/cartao_valor_cobrado.
+ */
 export class VendaRepository extends Repositorio {
   private static readonly CRIAR_TABELA = `
     CREATE TABLE IF NOT EXISTS vendas (
@@ -27,15 +34,19 @@ export class VendaRepository extends Repositorio {
       observacao varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
       troco_valor decimal(10,2) DEFAULT NULL,
       troco_forma enum('DINHEIRO','PIX') COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+      cartao_bandeira enum('VISA','MASTERCARD','ELO','HIPERCARD','AMEX') COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+      cartao_parcelas tinyint DEFAULT NULL,
+      cartao_valor_cobrado decimal(10,2) DEFAULT NULL,
       criado_em timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
       PRIMARY KEY (id),
       KEY idx_vendas_data (data_venda)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`;
 
   private static readonly COLUNAS =
-    "id, data_venda, valor, forma_pagamento, observacao, troco_valor, troco_forma, criado_em";
+    "id, data_venda, valor, forma_pagamento, observacao, troco_valor, troco_forma, " +
+    "cartao_bandeira, cartao_parcelas, cartao_valor_cobrado, criado_em";
 
-  /** Tabela criada + colunas do troco (para bancos criados antes do troco existir). */
+  /** Tabela criada + colunas do troco e do crédito (para bancos criados antes delas existirem). */
   private async preparar(): Promise<void> {
     await this.garantirTabela(VendaRepository.CRIAR_TABELA);
     await this.garantirColuna("vendas", "troco_valor", "decimal(10,2) DEFAULT NULL AFTER observacao");
@@ -44,19 +55,28 @@ export class VendaRepository extends Repositorio {
       "troco_forma",
       "enum('DINHEIRO','PIX') COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER troco_valor"
     );
+    await this.garantirColuna(
+      "vendas",
+      "cartao_bandeira",
+      "enum('VISA','MASTERCARD','ELO','HIPERCARD','AMEX') COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER troco_forma"
+    );
+    await this.garantirColuna("vendas", "cartao_parcelas", "tinyint DEFAULT NULL AFTER cartao_bandeira");
+    await this.garantirColuna("vendas", "cartao_valor_cobrado", "decimal(10,2) DEFAULT NULL AFTER cartao_parcelas");
   }
 
   public async salvar(venda: Venda): Promise<Venda> {
     await this.preparar();
     const [resultado] = await this.pool.execute<ResultSetHeader>(
-      `INSERT INTO vendas (data_venda, valor, forma_pagamento, observacao, troco_valor, troco_forma)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO vendas (data_venda, valor, forma_pagamento, observacao, troco_valor, troco_forma,
+                           cartao_bandeira, cartao_parcelas, cartao_valor_cobrado)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         venda.getData().toString(),
         venda.getValor(),
         venda.getForma().getCodigo(),
         venda.getObservacao(),
         ...VendaRepository.colunasDoTroco(venda),
+        ...VendaRepository.colunasDoCredito(venda),
       ]
     );
     return (await this.buscarPorId(resultado.insertId)) as Venda;
@@ -65,13 +85,15 @@ export class VendaRepository extends Repositorio {
   public async atualizar(venda: Venda): Promise<void> {
     await this.preparar();
     await this.pool.execute(
-      `UPDATE vendas SET valor = ?, forma_pagamento = ?, observacao = ?, troco_valor = ?, troco_forma = ?
+      `UPDATE vendas SET valor = ?, forma_pagamento = ?, observacao = ?, troco_valor = ?, troco_forma = ?,
+                         cartao_bandeira = ?, cartao_parcelas = ?, cartao_valor_cobrado = ?
        WHERE id = ?`,
       [
         venda.getValor(),
         venda.getForma().getCodigo(),
         venda.getObservacao(),
         ...VendaRepository.colunasDoTroco(venda),
+        ...VendaRepository.colunasDoCredito(venda),
         venda.getId(),
       ]
     );
@@ -110,6 +132,13 @@ export class VendaRepository extends Repositorio {
     return troco ? [troco.getValor(), troco.getForma().getCodigo()] : [null, null];
   }
 
+  private static colunasDoCredito(venda: Venda): [string | null, number | null, number | null] {
+    const credito = venda.getCredito();
+    return credito
+      ? [credito.getBandeira().getCodigo(), credito.getParcelas(), credito.getValorCobrado()]
+      : [null, null, null];
+  }
+
   private static paraVenda(linha: LinhaVenda): Venda {
     return Venda.restaurar({
       id: linha.id,
@@ -120,6 +149,14 @@ export class VendaRepository extends Repositorio {
       troco:
         linha.troco_valor !== null && linha.troco_forma !== null
           ? Troco.criar(Number(linha.troco_valor), linha.troco_forma)
+          : null,
+      credito:
+        linha.cartao_bandeira !== null && linha.cartao_parcelas !== null && linha.cartao_valor_cobrado !== null
+          ? PagamentoNoCredito.restaurar(
+              linha.cartao_bandeira,
+              Number(linha.cartao_parcelas),
+              Number(linha.cartao_valor_cobrado)
+            )
           : null,
       criadoEm: linha.criado_em,
     });

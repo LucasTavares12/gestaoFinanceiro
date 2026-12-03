@@ -55,6 +55,7 @@ Automatizar o caderno de vendas: lançar cada venda em poucos toques, ter o tota
 |---|---|
 | **Registrar venda** | Campo de valor "estilo maquininha" (os números entram como centavos: digitar 4990 vira R$ 49,90), quatro botões grandes para a forma de pagamento e observação opcional. A venda entra sempre no dia de hoje (horário de Brasília). |
 | **Pagamento em dinheiro e troco** | O valor digitado é sempre o **valor da venda** (a soma dos produtos). Escolhendo **dinheiro**, aparece o campo **Valor recebido** (o que o cliente entregou): o sistema calcula o **troco a devolver** (recebido − venda) e pergunta se ele foi devolvido em **dinheiro** ou em **Pix**. Se o cliente entregou o valor exato, basta tocar em **Valor certinho**. O troco fica registrado como saída. |
+| **Cartão de crédito (simulação)** | Só quando o master liga **Simular parcelas no balcão** (em Taxas do cartão; vem desligada). Desligada, a venda no crédito é registrada só com o valor e a forma, sem simular. Ligada: escolhendo **crédito**, o balcão faz na hora a simulação que antes era feita no aplicativo da maquininha: escolhe a **bandeira** (Visa, Mastercard, Elo, Hipercard, American Express) e aparecem as parcelas de **à vista até 10x**, cada uma com o valor da parcela e o total já com a taxa repassada ao cliente (valor cobrado = valor da venda ÷ (1 − taxa)). O cliente escolhe a parcela e o sistema mostra quanto passar na maquininha. A venda é registrada com o **valor da venda**; a bandeira, as parcelas e o valor cobrado ficam guardados e aparecem no painel. |
 | **Confirmação** | Depois de registrar, o formulário dá lugar a um resumo da venda (valor, forma, hora e, se houver, recebido e troco) e ao botão **Registrar outra venda**, que volta ao formulário com todos os campos em branco. |
 | **Desfazer** | Lançou errado? Durante **2 minutos** depois de registrar aparece **Desfazer** (com contagem regressiva), na confirmação e em cada venda de "Registradas agora". Ao desfazer, a venda sai do sistema e os dados voltam para o formulário, para corrigir e registrar de novo. Só o aparelho que lançou consegue desfazer (o servidor entrega um código de uso único só para ele); depois do prazo, a correção é feita pelo master no painel. |
 | **Registradas agora** | Lista das últimas vendas lançadas naquele aparelho, para o funcionário conferir (e desfazer, dentro do prazo). |
@@ -69,6 +70,7 @@ Automatizar o caderno de vendas: lançar cada venda em poucos toques, ter o tota
 | **Histórico** | Todas as vendas dos **últimos 30 dias**, da mais nova para a mais antiga, agrupadas por dia (com o total de cada dia). Cada dia tem **altura limite e rola por dentro**, então um dia com muitas vendas não estica a página. Filtra por forma de pagamento e busca por observação ou valor. O master **corrige** ou **apaga** a venda ali mesmo, e o dashboard e os relatórios já mostram o valor corrigido. Vendas com mais de 30 dias saem do histórico, mas **continuam guardadas** e aparecem nos relatórios mensais. |
 | **Usuários** (só master) | Cria contas (nome, e-mail, senha e nível), redefine senhas e exclui contas. Também tem o botão **Baixar backup agora** (cópia completa do banco, para guardar fora do servidor). |
 | **Personalização** (só master) | Troca a **logo** (aparece no topo do painel, na tela do balcão e no login) e as **três cores principais**: fundo, textos/barra do topo e destaque. As mudanças aparecem na hora como pré-visualização e valem para todos depois de salvar. Não deixa salvar texto ilegível sobre o fundo. Botão para voltar ao padrão. |
+| **Taxas do cartão** (só master) | Botão **Simular parcelas no balcão** (liga/desliga para todos os aparelhos) e a tabela com a taxa (em %) de cada bandeira, de à vista até 10x, como aparece na maquininha. Enquanto as taxas não são salvas, valem as de exemplo e o painel avisa. Botão para copiar as taxas de uma bandeira para todas. |
 | **Primeiro acesso** | Enquanto não existe nenhuma conta, a tela de login pede os dados para criar a **conta master**. Depois disso, novas contas só são criadas pelo master. |
 
 ### Níveis de acesso
@@ -172,7 +174,7 @@ O backend é todo organizado em classes, separadas em camadas:
 
 | Pasta | O que contém |
 |---|---|
-| `server/src/module` | **Entidades e regras do domínio** (`Venda`, `Troco`, `JanelaDeDesfazer`, `MetaDoMes`, `ArquivoDeBackup`, `FormaDePagamento`, `DataDaVenda`, `MesReferencia`, `ResumoDeVendas`, `ResumoDeTrocos`, `HistoricoDeVendas`, `RelatorioDiario`, `RelatorioMensal`, `Usuario`, `PerfilDeAcesso`, `SenhaProtegida`, `RelogioDaLoja`, `Personalizacao`, `CorDoSistema`, `LogoDoSistema`). Cada entidade valida os próprios dados. |
+| `server/src/module` | **Entidades e regras do domínio** (`Venda`, `Troco`, `JanelaDeDesfazer`, `MetaDoMes`, `ArquivoDeBackup`, `FormaDePagamento`, `DataDaVenda`, `MesReferencia`, `ResumoDeVendas`, `ResumoDeTrocos`, `HistoricoDeVendas`, `RelatorioDiario`, `RelatorioMensal`, `PagamentoNoCredito`, `TabelaDeTaxas`, `ConfiguracaoDoCredito`, `BandeiraDoCartao`, `Usuario`, `PerfilDeAcesso`, `SenhaProtegida`, `RelogioDaLoja`, `Personalizacao`, `CorDoSistema`, `LogoDoSistema`). Cada entidade valida os próprios dados. |
 | `server/src/services` | **Serviços**: casos de uso que combinam entidades e repositórios (`VendaService`, `RelatorioService`, `AutenticacaoService`, `UsuarioService`, `PersonalizacaoService`, `MetaService`, `BackupService`, `AgendadorDeBackup`). |
 | `server/src/repositories` | **Repositórios**: leitura e gravação no MySQL (`VendaRepository`, `UsuarioRepository`, `PersonalizacaoRepository`, `MetaRepository`, `BackupRepository`). Todos herdam da classe abstrata `Repositorio`. |
 | `server/src/controllers` | **Controllers**: recebem as requisições HTTP e chamam os serviços. Todos herdam da classe base `Controlador`. |
@@ -204,6 +206,9 @@ Pilares da orientação a objetos aplicados:
 | `GET /personalizacao` | Público (todas as telas) | Logo e cores do sistema |
 | `PUT /personalizacao` | Master | Salva a logo e as cores |
 | `PUT /metas/:mes` · `DELETE /metas/:mes` | Master | Define ou tira a meta de vendas do mês (AAAA-MM) |
+| `GET /taxas-cartao` | Público (balcão) | Se a simulação no crédito está ligada e as taxas de cada bandeira |
+| `PUT /taxas-cartao` | Master | Salva as taxas de cada bandeira (1x a 10x) |
+| `PUT /taxas-cartao/simulacao` | Master | Liga ou desliga a simulação das parcelas no balcão (`{ ativa }`) |
 | `GET /backup` | Master | Baixa uma cópia completa do banco em SQL |
 | `GET /health` · `GET /health/db` | Verificação | API e banco no ar |
 
@@ -218,6 +223,8 @@ O frontend segue a mesma ideia: as regras de exibição ficam em classes de mode
 | Entidade | Papel no sistema |
 |---|---|
 | **Venda** | Cada linha do antigo caderno: data, valor da venda, forma de pagamento, observação e, se foi em dinheiro com troco, o troco. Valor recebido = venda + troco. |
+| **Pagamento no crédito** | Bandeira, número de parcelas e valor cobrado na maquininha (venda + taxa repassada). Só em venda no cartão de crédito; não muda o valor da venda. |
+| **Tabela de taxas** | Taxa do cartão por bandeira e número de parcelas (1x a 10x), usada para simular o parcelamento. |
 | **Troco** | Saída de caixa numa venda em dinheiro: valor devolvido e se foi em dinheiro ou Pix. Opcional. |
 | **Resumo de trocos** | A soma das saídas de troco de um dia ou mês, separada em dinheiro e Pix. |
 | **Forma de pagamento** | Como o cliente pagou: dinheiro, Pix, cartão de débito ou cartão de crédito. |
@@ -260,9 +267,11 @@ O frontend segue a mesma ideia: as regras de exibição ficam em classes de mode
 
 | Tabela | Conteúdo |
 |---|---|
-| `vendas` | `id`, `data_venda`, `valor` (decimal, em reais), `forma_pagamento` (`DINHEIRO`, `PIX`, `CARTAO_DEBITO`, `CARTAO_CREDITO`), `observacao`, `criado_em` (hora do lançamento) |
+| `vendas` | `id`, `data_venda`, `valor` (decimal, em reais), `forma_pagamento` (`DINHEIRO`, `PIX`, `CARTAO_DEBITO`, `CARTAO_CREDITO`), `observacao`, `troco_valor`, `troco_forma`, `cartao_bandeira`, `cartao_parcelas`, `cartao_valor_cobrado`, `criado_em` (hora do lançamento) |
 | `usuarios` | `id`, `nome`, `email` (único), `senha_hash`, `perfil` (`MASTER`, `GERENTE`), `criado_em` |
 | `metas` | `mes` (AAAA-MM), `valor` (meta de vendas do mês), `atualizado_em` |
+| `simulacao_credito` | Se o balcão simula as parcelas no crédito (uma linha só; sem linha = desligada) |
+| `taxas_cartao` | `bandeira`, `parcelas` (1 a 10), `taxa` (%), `atualizado_em` |
 | `personalizacao` | Logo e as três cores do sistema (uma linha só) |
 
 As tabelas também são criadas sozinhas na primeira vez que o sistema as usa.

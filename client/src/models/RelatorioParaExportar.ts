@@ -2,6 +2,7 @@ import type { RelatorioDiarioDTO, RelatorioMensalDTO, ResumoDTO } from "../servi
 import { DataDaVenda } from "./DataDaVenda";
 import { FormaDePagamento } from "./FormaDePagamento";
 import { MesReferencia } from "./MesReferencia";
+import { PagamentoNoCredito } from "./PagamentoNoCredito";
 
 export type TipoDeColuna = "texto" | "dinheiro" | "numero";
 export type Celula = string | number | null;
@@ -48,6 +49,8 @@ export class RelatorioParaExportar {
         { titulo: "Hora", tipo: "texto" },
         { titulo: "Forma de pagamento", tipo: "texto" },
         { titulo: "Observação", tipo: "texto" },
+        { titulo: "Crédito (bandeira e parcelas)", tipo: "texto" },
+        { titulo: "Cobrado na maquininha", tipo: "dinheiro" },
         { titulo: "Recebido", tipo: "dinheiro" },
         { titulo: "Troco", tipo: "dinheiro" },
         { titulo: "Troco em", tipo: "texto" },
@@ -58,12 +61,14 @@ export class RelatorioParaExportar {
         DataDaVenda.hora(venda.criadoEm),
         venda.formaPagamentoNome,
         venda.observacao ?? "",
+        venda.credito ? PagamentoNoCredito.descrever(venda.credito) : "",
+        venda.credito?.valorCobrado ?? null,
         venda.valorRecebido,
         venda.troco?.valor ?? null,
         venda.troco?.formaNome ?? "",
         venda.valor,
       ]),
-      rodape: ["Total", "", "", "", relatorio.resumo.totalRecebido, relatorio.resumo.troco.total, "", relatorio.resumo.total],
+      rodape: ["Total", "", "", "", "", "", relatorio.resumo.totalRecebido, relatorio.resumo.troco.total, "", relatorio.resumo.total],
     };
     return new RelatorioParaExportar(
       "Relatório diário",
